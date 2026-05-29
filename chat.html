@@ -1102,6 +1102,139 @@
       }
 
       /* ═══ RESPONSIVE ═══ */
+      /* ═══ RESEARCH MODE SELECTOR ═══ */
+      .search-mode-selector {
+        display: inline-flex;
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius-sm);
+        overflow: hidden;
+        height: 26px;
+        flex-shrink: 0;
+      }
+      .search-mode-btn {
+        padding: 3px 10px;
+        border: none;
+        background: var(--bg-raised);
+        color: var(--fg-muted);
+        font-family: var(--font);
+        font-size: 11px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all var(--ease-fast);
+        border-right: 1px solid var(--border-strong);
+        line-height: 1;
+      }
+      .search-mode-btn:last-child {
+        border-right: none;
+      }
+      .search-mode-btn.active {
+        background: var(--accent);
+        color: #0a0e1a;
+      }
+      .search-mode-btn:hover:not(.active) {
+        background: var(--bg-hover);
+        color: var(--fg);
+      }
+
+      /* ═══ RESEARCH STATUS ═══ */
+      .chat-research-progress {
+        font-size: 11px;
+        color: var(--cyan);
+        opacity: 0.9;
+        line-height: 1.4;
+      }
+      .chat-research-progress .phase {
+        font-weight: 600;
+        color: var(--accent);
+      }
+      .chat-research-progress .counter {
+        font-family: var(--mono);
+        color: var(--fg-muted);
+      }
+
+      /* ═══ CITATION BADGES ═══ */
+      .citation-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 18px;
+        height: 18px;
+        padding: 0 4px;
+        border-radius: 4px;
+        background: var(--accent-subtle);
+        border: 1px solid var(--accent-border);
+        color: var(--accent);
+        font-size: 10px;
+        font-weight: 700;
+        font-family: var(--mono);
+        text-decoration: none;
+        cursor: pointer;
+        transition: all var(--ease-fast);
+        vertical-align: middle;
+        line-height: 1;
+      }
+      .citation-badge:hover {
+        background: var(--accent);
+        color: #0a0e1a;
+      }
+
+      /* ═══ SOURCE PANEL ═══ */
+      .chat-source-panel {
+        margin-top: var(--space-2);
+        border-top: 1px solid var(--border);
+        padding-top: var(--space-2);
+      }
+      .chat-source-panel-title {
+        font-size: 10px;
+        font-weight: 700;
+        color: var(--fg-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: var(--space-1);
+      }
+      .chat-source-panel-card {
+        padding: var(--space-2);
+        margin-bottom: var(--space-1);
+        background: rgba(0, 0, 0, 0.15);
+        border-radius: var(--radius-sm);
+        border-left: 2px solid var(--accent-border);
+        font-size: 11px;
+        line-height: 1.4;
+      }
+      .chat-source-panel-card .card-title {
+        font-weight: 600;
+        color: var(--fg-bright);
+      }
+      .chat-source-panel-card .card-url {
+        color: var(--accent);
+        text-decoration: none;
+        font-size: 10px;
+        word-break: break-all;
+      }
+      .chat-source-panel-card .card-url:hover {
+        text-decoration: underline;
+      }
+      .chat-source-panel-card .card-excerpt {
+        color: var(--fg-muted);
+        margin-top: 2px;
+        font-size: 10px;
+      }
+      .chat-source-panel-card .card-id {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 16px;
+        height: 16px;
+        padding: 0 3px;
+        border-radius: 3px;
+        background: var(--accent-subtle);
+        color: var(--accent);
+        font-size: 9px;
+        font-weight: 700;
+        font-family: var(--mono);
+        margin-right: 4px;
+      }
+
       @media (max-width: 900px) {
         .app-body {
           flex-direction: column;
@@ -1268,13 +1401,29 @@
             </button>
           </div>
           <div class="chat-input-actions">
-            <label
-              class="chat-web-toggle"
-              title="Search the web before answering"
-            >
-              <input type="checkbox" id="chat-web-search-toggle" />
-              <span>Web Search</span>
-            </label>
+            <div class="search-mode-selector" id="search-mode-selector">
+              <button
+                class="search-mode-btn active"
+                data-mode="off"
+                title="Regular chat without search"
+              >
+                Chat
+              </button>
+              <button
+                class="search-mode-btn"
+                data-mode="web"
+                title="Single-shot web search"
+              >
+                Web
+              </button>
+              <button
+                class="search-mode-btn"
+                data-mode="deep"
+                title="Multi-step deep research"
+              >
+                Deep
+              </button>
+            </div>
             <button
               class="btn btn-xs"
               id="btn-chat-undo"
@@ -1350,7 +1499,7 @@
           </div>
 
           <!-- Web Search -->
-          <div class="sidebar-section">
+          <div class="sidebar-section" id="chat-web-search-params">
             <div class="sidebar-section-label">
               <svg
                 class="sidebar-icon"
@@ -1382,6 +1531,79 @@
               />
               <div class="sidebar-field-desc">
                 More results add context but take longer to read.
+              </div>
+            </div>
+          </div>
+
+          <!-- Deep Research -->
+          <div
+            class="sidebar-section"
+            id="chat-deep-research-params"
+            style="display: none"
+          >
+            <div class="sidebar-section-label">
+              <svg
+                class="sidebar-icon"
+                viewBox="0 0 24 24"
+                width="13"
+                height="13"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <circle cx="12" cy="12" r="2" />
+                <path
+                  d="M12 2v4m0 12v4m10-10h-4M6 12H2m15.07-7.07l-2.83 2.83M9.76 14.24l-2.83 2.83m12.14 0l-2.83-2.83M9.76 9.76L6.93 6.93"
+                />
+              </svg>
+              Deep Research
+            </div>
+            <div class="sidebar-field">
+              <label class="sidebar-field-label" for="chat-deep-max-iter"
+                >Max Iterations</label
+              >
+              <input
+                type="number"
+                id="chat-deep-max-iter"
+                min="1"
+                max="5"
+                step="1"
+                value="2"
+              />
+              <div class="sidebar-field-desc">
+                How many search-assess cycles to run.
+              </div>
+            </div>
+            <div class="sidebar-field">
+              <label class="sidebar-field-label" for="chat-deep-max-chars"
+                >Context Budget (chars)</label
+              >
+              <input
+                type="number"
+                id="chat-deep-max-chars"
+                min="2000"
+                max="64000"
+                step="1000"
+                value="8000"
+              />
+              <div class="sidebar-field-desc">
+                Max characters of sources to inject per response.
+              </div>
+            </div>
+            <div class="sidebar-field">
+              <label class="sidebar-field-label" for="chat-deep-sources-per-q"
+                >Sources per Query</label
+              >
+              <input
+                type="number"
+                id="chat-deep-sources-per-q"
+                min="1"
+                max="10"
+                step="1"
+                value="3"
+              />
+              <div class="sidebar-field-desc">
+                Results to fetch per sub-query.
               </div>
             </div>
           </div>
@@ -1625,6 +1847,37 @@
         let chatAbortController = null;
         let currentConversationId = null;
 
+        // ═══════════════════════════════════════
+        // DEEP RESEARCH STATE
+        // ═══════════════════════════════════════
+        let researchMode = "off"; // "off" | "web" | "deep"
+
+        const DEEP_RESEARCH_CONFIG = {
+          maxIterations: 2,
+          maxContextChars: 8000,
+          delayBetweenSearches: 800,
+          sourcesPerSubQuery: 3,
+        };
+
+        function getDeepResearchConfig() {
+          return {
+            maxIterations: parseInt($("chat-deep-max-iter")?.value, 10) || 2,
+            maxContextChars:
+              parseInt($("chat-deep-max-chars")?.value, 10) || 8000,
+            sourcesPerSubQuery:
+              parseInt($("chat-deep-sources-per-q")?.value, 10) || 3,
+            delayBetweenSearches: 800,
+          };
+        }
+
+        const DEEP_RESEARCH_PROMPTS = {
+          plan: "You are a research planner. Break the user's question into 3-5 specific search queries that will gather comprehensive information. Return ONLY a JSON array of strings, nothing else.",
+          assess:
+            "You are a research analyst. Review the collected sources and identify what information is still missing to fully answer the question. Return ONLY a JSON array of follow-up search queries (max 3), or an empty array [] if the sources are sufficient.",
+          synthesize:
+            "You are a research writer. Synthesize the collected sources into a comprehensive, well-cited report. Use inline citations like [1], [2] etc. to reference sources. If sources are insufficient, acknowledge limitations. Write in clear markdown with sections.",
+        };
+
         const SAMPLER_MAP = {
           "chat-slider-temp": { decimals: 2 },
           "chat-slider-top-p": { decimals: 2 },
@@ -1831,7 +2084,7 @@
         // ═══════════════════════════════════════
         const $ = (id) => document.getElementById(id);
 
-        function renderChatMessage(role, content) {
+        function renderChatMessage(role, content, sources) {
           const container = $("chat-messages");
           const empty = $("chat-empty");
           if (empty) empty.style.display = "none";
@@ -1845,12 +2098,22 @@
           if (role === "assistant") {
             bubble.innerHTML = renderMarkdown(content);
             bubble.dataset.rawText = content;
+            // Process citation badges on render (needed for restored conversations)
+            processCitationBadges(bubble);
           } else {
             bubble.textContent = content;
           }
           const contentWrap = document.createElement("div");
           contentWrap.className = "chat-message-content";
           contentWrap.appendChild(bubble);
+          // Render sources if provided
+          if (
+            role === "assistant" &&
+            Array.isArray(sources) &&
+            sources.length > 0
+          ) {
+            renderChatSources(bubble, sources);
+          }
           msg.appendChild(avatar);
           msg.appendChild(contentWrap);
           container.appendChild(msg);
@@ -1883,6 +2146,8 @@
           if (!wrap || !Array.isArray(sources) || sources.length === 0) return;
           const existing = wrap.querySelector(".chat-sources");
           if (existing) existing.remove();
+          const existingPanel = wrap.querySelector(".chat-source-panel");
+          if (existingPanel) existingPanel.remove();
           const sourceWrap = document.createElement("div");
           sourceWrap.className = "chat-sources";
           for (const source of sources) {
@@ -1908,6 +2173,42 @@
             sourceWrap.appendChild(chip);
           }
           wrap.appendChild(sourceWrap);
+
+          // Full source panel with excerpts
+          const panel = document.createElement("div");
+          panel.className = "chat-source-panel";
+          const panelTitle = document.createElement("div");
+          panelTitle.className = "chat-source-panel-title";
+          panelTitle.textContent = `Sources (${sources.length})`;
+          panel.appendChild(panelTitle);
+          for (const source of sources) {
+            const card = document.createElement("div");
+            card.className = "chat-source-panel-card";
+            card.dataset.id = source.index || "";
+            const idSpan = document.createElement("span");
+            idSpan.className = "card-id";
+            idSpan.textContent = source.index || "?";
+            const titleEl = document.createElement("div");
+            titleEl.className = "card-title";
+            titleEl.appendChild(idSpan);
+            titleEl.appendChild(
+              document.createTextNode(source.title || "Untitled"),
+            );
+            const urlEl = document.createElement("a");
+            urlEl.className = "card-url";
+            urlEl.href = source.url || "#";
+            urlEl.target = "_blank";
+            urlEl.rel = "noopener noreferrer";
+            urlEl.textContent = source.url || "";
+            const excerptEl = document.createElement("div");
+            excerptEl.className = "card-excerpt";
+            excerptEl.textContent = source.snippet || "";
+            card.appendChild(titleEl);
+            card.appendChild(urlEl);
+            if (source.snippet) card.appendChild(excerptEl);
+            panel.appendChild(card);
+          }
+          wrap.appendChild(panel);
         }
 
         function renderChatTypingIndicator() {
@@ -1953,7 +2254,68 @@
           const rawText = bubble.dataset.rawText || "";
           bubble.innerHTML = renderMarkdown(rawText);
           delete bubble.dataset.streamingTextInitialized;
+          // Post-process: convert [N] to citation badges outside code blocks
+          processCitationBadges(bubble);
           $("chat-messages").scrollTop = $("chat-messages").scrollHeight;
+        }
+
+        /** Walk text nodes outside <pre>/<code> and replace [N] with clickable badges */
+        function processCitationBadges(container) {
+          const walker = document.createTreeWalker(
+            container,
+            NodeFilter.SHOW_TEXT,
+            {
+              acceptNode: (node) => {
+                let el = node.parentElement;
+                while (el) {
+                  if (el.tagName === "PRE" || el.tagName === "CODE")
+                    return NodeFilter.FILTER_REJECT;
+                  el = el.parentElement;
+                }
+                return NodeFilter.FILTER_ACCEPT;
+              },
+            },
+          );
+          const replacements = [];
+          let node;
+          while ((node = walker.nextNode())) {
+            const hasMatch = /\[(\d+)\]/.test(node.textContent);
+            if (!hasMatch) continue;
+            const parts = node.textContent.split(/(\[\d+\])/);
+            const fragment = document.createDocumentFragment();
+            for (const part of parts) {
+              const m = part.match(/\[(\d+)\]/);
+              if (m) {
+                const badge = document.createElement("a");
+                badge.className = "citation-badge";
+                badge.href = `#source-${m[1]}`;
+                badge.textContent = `[${m[1]}]`;
+                badge.dataset.citationId = m[1];
+                badge.addEventListener("click", (e) => {
+                  e.preventDefault();
+                  const card = document.querySelector(
+                    `.chat-source-panel-card[data-id="${m[1]}"]`,
+                  );
+                  if (card)
+                    card.scrollIntoView({
+                      behavior: "smooth",
+                      block: "center",
+                    });
+                });
+                fragment.appendChild(badge);
+              } else {
+                fragment.appendChild(document.createTextNode(part));
+              }
+            }
+            replacements.push({ node, fragment });
+          }
+          // Replace from last to first to avoid DOM invalidation
+          for (let i = replacements.length - 1; i >= 0; i--) {
+            replacements[i].node.parentNode.replaceChild(
+              replacements[i].fragment,
+              replacements[i].node,
+            );
+          }
         }
 
         // ═══════════════════════════════════════
@@ -2045,7 +2407,7 @@
           } else {
             if (empty) empty.style.display = "none";
             for (const msg of chatMessages)
-              renderChatMessage(msg.role, msg.content);
+              renderChatMessage(msg.role, msg.content, msg.sources);
           }
           renderHistoryList();
         }
@@ -2175,20 +2537,80 @@
           };
           chatAbortController = new AbortController();
           let responseSources = [];
-          const webSearchEnabled = $("chat-web-search-toggle").checked;
+          const activeMode =
+            document.querySelector(
+              "#search-mode-selector .search-mode-btn.active",
+            )?.dataset?.mode || "off";
 
           // Create ONE assistant bubble — reused for search status and LLM streaming
           removeChatTypingIndicator();
           const assistantBubble = renderChatMessage("assistant", "");
 
-          if (webSearchEnabled) {
+          if (activeMode === "deep") {
+            // ∘ Deep multi-step research loop ∘
+            const query = chatMessages[chatMessages.length - 1]?.content || "";
+            try {
+              const result = await runDeepResearch(
+                query,
+                assistantBubble,
+                chatAbortController.signal,
+              );
+              const { context, sources, partial } = result;
+              responseSources = sources;
+              renderChatSources(assistantBubble, sources);
+
+              if (partial) {
+                // Aborted mid-loop — show partial sources as response
+                assistantBubble.textContent =
+                  "*Research was interrupted.* Collected " +
+                  sources.length +
+                  " sources before cancellation.\n\n" +
+                  sources
+                    .map((s) => `[${s.index}] ${s.title} — ${s.url}`)
+                    .join("\n");
+                chatMessages.push({
+                  role: "assistant",
+                  content: assistantBubble.textContent,
+                  sources: sources,
+                });
+                saveCurrentConversation();
+                chatStreaming = false;
+                showChatSendButton(true);
+                return;
+              }
+
+              // Normal flow: inject context and synthesize via LLM
+              const hasSystemMsg =
+                messages.length > 0 && messages[0].role === "system";
+              if (hasSystemMsg) {
+                messages[0].content =
+                  messages[0].content.trimEnd() + "\n\n" + context;
+              } else {
+                messages.unshift({ role: "system", content: context });
+              }
+              setChatWebStatus(assistantBubble, "Synthesizing report...");
+            } catch (e) {
+              if (e.name === "AbortError") {
+                assistantBubble.textContent = "*Research stopped.*";
+              } else {
+                setChatWebStatus(
+                  assistantBubble,
+                  "Research error: " + e.message,
+                );
+              }
+              chatStreaming = false;
+              showChatSendButton(true);
+              return;
+            }
+          } else if (activeMode === "web") {
             const maxResults =
               parseInt($("chat-web-search-max-results").value, 10) || 5;
             const query = chatMessages[chatMessages.length - 1]?.content || "";
             setChatWebStatus(assistantBubble, "Searching...");
 
-            const searchServerUrl =
-              config.searchServerUrl || DEFAULT_CONFIG.searchServerUrl;
+            const searchServerUrl = (
+              config.searchServerUrl || DEFAULT_CONFIG.searchServerUrl
+            ).replace(/\/+$/, "");
             try {
               const searchResp = await fetch(
                 searchServerUrl + "/api/web-search",
@@ -2235,19 +2657,20 @@
                 })();
                 setChatWebStatus(assistantBubble, `Reading: ${host}`);
                 try {
-                  const pageResp = await fetch(
-                    searchServerUrl + "/api/fetch-page",
-                    {
-                      method: "POST",
-                      headers: { "Content-Type": "application/json" },
-                      body: JSON.stringify({ url: result.url }),
-                      signal: chatAbortController.signal,
-                    },
+                  const pageData = await fetchPageText(
+                    searchServerUrl,
+                    result.url,
+                    chatAbortController.signal,
                   );
-                  const pageData = await pageResp.json();
-                  if (pageData.ok)
+                  if (pageData)
                     fetchedPages[result.url] = { text: pageData.text };
-                } catch {}
+                } catch (fetchErr) {
+                  console.debug(
+                    "[chat] fetch page failed:",
+                    result.url,
+                    fetchErr,
+                  );
+                }
               }
 
               // Build context + sources (same format as Python backend)
@@ -2509,6 +2932,318 @@
         }
 
         // ═══════════════════════════════════════
+        // DEEP RESEARCH HELPERS
+        // ═══════════════════════════════════════
+
+        /** Shared LLM caller — handles both streaming and non-streaming */
+        async function callLlm(messages, { stream, signal } = {}) {
+          const headers = { "Content-Type": "application/json" };
+          if (config.apiKey)
+            headers["Authorization"] = `Bearer ${config.apiKey}`;
+          const body = {
+            model: config.modelName,
+            messages,
+            stream: !!stream,
+            ...getSamplerParams(),
+          };
+          const resp = await fetch(config.baseUrl, {
+            method: "POST",
+            headers,
+            body: JSON.stringify(body),
+            signal,
+          });
+          if (!resp.ok) {
+            const errText = await resp.text().catch(() => resp.statusText);
+            throw new Error(`LLM ${resp.status}: ${errText}`);
+          }
+          if (stream) return resp.body.getReader();
+          let json;
+          try {
+            json = await resp.json();
+          } catch (parseErr) {
+            const bodyPreview = (await resp.text().catch(() => "")) || "";
+            throw new Error(
+              `LLM non-JSON response: ${parseErr.message}. Body starts: ${bodyPreview.slice(0, 200)}`,
+            );
+          }
+          return json.choices?.[0]?.message?.content || "";
+        }
+
+        /** Robust JSON extraction from LLM output */
+        function extractJson(text) {
+          // Try direct parse
+          try {
+            return JSON.parse(text);
+          } catch {}
+          // Strip markdown fences
+          const fence = text.match(/```(?:json)?\s*([\s\S]*?)```/);
+          if (fence) {
+            try {
+              return JSON.parse(fence[1].trim());
+            } catch {}
+          }
+          // Find first [...] or {...} block
+          const arrMatch = text.match(/\[[\s\S]*?\]/);
+          if (arrMatch) {
+            try {
+              return JSON.parse(arrMatch[0]);
+            } catch {}
+          }
+          const objMatch = text.match(/\{[\s\S]*?\}/);
+          if (objMatch) {
+            try {
+              return JSON.parse(objMatch[0]);
+            } catch {}
+          }
+          // Split by commas, try as array of quoted strings
+          const lines = text
+            .split("\n")
+            .map((l) => l.trim())
+            .filter((l) => l.startsWith('"') && l.includes('"'));
+          if (lines.length > 0)
+            return lines.map((l) => l.replace(/^"|",?$/g, ""));
+          return null;
+        }
+
+        function sleep(ms) {
+          return new Promise((r) => setTimeout(r, ms));
+        }
+
+        /**
+         * SourceTracker — URL-deduplicated source accumulation
+         */
+        class SourceTracker {
+          constructor() {
+            this.sources = [];
+            this.urlIndex = new Map();
+          }
+          add(url, title, excerpt) {
+            const normalized = url.replace(/\/+$/, "");
+            if (this.urlIndex.has(normalized))
+              return this.urlIndex.get(normalized);
+            const id = this.sources.length + 1;
+            this.sources.push({
+              id,
+              url: normalized,
+              title,
+              excerpt: excerpt || "",
+            });
+            this.urlIndex.set(normalized, id);
+            return id;
+          }
+          getContext(maxCharsPerSource) {
+            const budget = maxCharsPerSource || 3000;
+            return this.sources
+              .map(
+                (s) =>
+                  `[${s.id}] ${s.title}\n${(s.excerpt || "").slice(0, budget)}`,
+              )
+              .join("\n\n---\n\n");
+          }
+          getSources() {
+            return this.sources.map((s) => ({
+              index: s.id,
+              title: s.title,
+              url: s.url,
+              snippet: s.excerpt.slice(0, 200),
+            }));
+          }
+          get count() {
+            return this.sources.length;
+          }
+        }
+
+        /** Fetch one page from the search server (best-effort) */
+        async function fetchPageText(searchServerUrl, url, signal) {
+          try {
+            const resp = await fetch(searchServerUrl + "/api/fetch-page", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ url }),
+              signal,
+            });
+            const data = await resp.json();
+            return data.ok ? data : null;
+          } catch {
+            return null;
+          }
+        }
+
+        /** Build research context string with adaptive budget */
+        function buildResearchContext(tracker, budgetChars) {
+          const sources = tracker.sources;
+          if (sources.length === 0) return "";
+          const charsPerSource = Math.max(
+            500,
+            Math.floor(budgetChars / (sources.length + 2)),
+          );
+          const parts = [];
+          for (const s of sources) {
+            const excerpt = (s.excerpt || "").slice(0, charsPerSource);
+            parts.push(
+              `[${s.id}] ${s.title}\nURL: ${s.url}\nContent excerpt:\n${excerpt}`,
+            );
+          }
+          return (
+            DEEP_RESEARCH_PROMPTS.synthesize +
+            "\n\nHere are the research sources to cite:\n\n" +
+            parts.join("\n\n---\n\n")
+          );
+        }
+
+        /**
+         * Main deep research loop — plans, searches, assesses, returns context + sources.
+         * Checks signal.aborted after every await for immediate cancellation.
+         */
+        async function runDeepResearch(query, bubble, signal) {
+          const tracker = new SourceTracker();
+          const searchServerUrl = (
+            config.searchServerUrl || DEFAULT_CONFIG.searchServerUrl
+          ).replace(/\/+$/, "");
+          const cfg = getDeepResearchConfig();
+
+          function setStatus(msg) {
+            setChatWebStatus(bubble, msg);
+          }
+
+          try {
+            // ── Phase 1: Plan sub-queries ──
+            setStatus("Planning research strategy...");
+            const planResponse = await callLlm(
+              [
+                { role: "system", content: DEEP_RESEARCH_PROMPTS.plan },
+                { role: "user", content: query },
+              ],
+              { signal },
+            );
+            if (signal.aborted) throw new DOMException("Aborted", "AbortError");
+
+            let subQueries = extractJson(planResponse);
+            if (!Array.isArray(subQueries) || subQueries.length === 0) {
+              subQueries = [query.slice(0, 180)];
+            }
+
+            // ── Phase 2: Iterative search loop ──
+            let iteration = 0;
+
+            while (iteration < cfg.maxIterations) {
+              if (signal.aborted)
+                throw new DOMException("Aborted", "AbortError");
+              iteration++;
+              setStatus(
+                `Research iteration ${iteration}/${cfg.maxIterations} — ${subQueries.length} queries`,
+              );
+
+              for (let qi = 0; qi < subQueries.length; qi++) {
+                if (signal.aborted)
+                  throw new DOMException("Aborted", "AbortError");
+                const sq = subQueries[qi];
+                setStatus(`Searching: ${sq.slice(0, 80)}`);
+
+                if (qi > 0) await sleep(cfg.delayBetweenSearches);
+
+                const searchResp = await fetch(
+                  searchServerUrl + "/api/web-search",
+                  {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                      query: sq.slice(0, 180),
+                      maxResults: cfg.sourcesPerSubQuery,
+                    }),
+                    signal,
+                  },
+                );
+                if (signal.aborted)
+                  throw new DOMException("Aborted", "AbortError");
+
+                const searchData = await searchResp.json();
+                if (!searchData.ok) continue;
+
+                const results = searchData.results || [];
+                if (results.length === 0) continue;
+
+                setStatus(
+                  `Reading ${results.length} pages: ${sq.slice(0, 60)}`,
+                );
+                const fetchPromises = results.map((r) =>
+                  fetchPageText(searchServerUrl, r.url, signal),
+                );
+                const fetchResults = await Promise.allSettled(fetchPromises);
+                if (signal.aborted)
+                  throw new DOMException("Aborted", "AbortError");
+
+                for (let ri = 0; ri < results.length; ri++) {
+                  const r = results[ri];
+                  const fr = fetchResults[ri];
+                  const text =
+                    fr.status === "fulfilled" && fr.value
+                      ? fr.value.text
+                      : r.snippet || "";
+                  const excerpt =
+                    text.length > 3000 ? text.slice(0, 3000) + "..." : text;
+                  tracker.add(r.url, r.title, excerpt);
+                }
+
+                setStatus(
+                  `${tracker.count} sources collected — ${sq.slice(0, 50)}`,
+                );
+              }
+
+              // ── Phase 3: Assess coverage ──
+              if (iteration < cfg.maxIterations) {
+                if (signal.aborted)
+                  throw new DOMException("Aborted", "AbortError");
+                setStatus("Assessing research coverage...");
+
+                const assessPrompt =
+                  DEEP_RESEARCH_PROMPTS.assess +
+                  `\n\nQuestion: ${query}\n\nSources so far:\n${tracker.getContext()}`;
+                const assessResponse = await callLlm(
+                  [
+                    { role: "system", content: assessPrompt },
+                    {
+                      role: "user",
+                      content: "What information is still missing?",
+                    },
+                  ],
+                  { signal },
+                );
+                if (signal.aborted)
+                  throw new DOMException("Aborted", "AbortError");
+
+                const newQueries = extractJson(assessResponse);
+                if (!Array.isArray(newQueries) || newQueries.length === 0) {
+                  break;
+                }
+                subQueries = newQueries.slice(0, 3);
+              }
+            }
+
+            if (signal.aborted) throw new DOMException("Aborted", "AbortError");
+
+            const context = buildResearchContext(tracker, cfg.maxContextChars);
+
+            setStatus(`Synthesizing report from ${tracker.count} sources...`);
+
+            return { context, sources: tracker.getSources(), partial: false };
+          } catch (e) {
+            if (e.name === "AbortError" && tracker.count > 0) {
+              const partialContext = buildResearchContext(
+                tracker,
+                cfg.maxContextChars,
+              );
+              return {
+                context: partialContext,
+                sources: tracker.getSources(),
+                partial: true,
+              };
+            }
+            throw e;
+          }
+        }
+
+        // ═══════════════════════════════════════
         // SERVER STATUS
         // ═══════════════════════════════════════
         function updateServerStatus() {
@@ -2551,8 +3286,10 @@
           const sidebar = $("chat-sidebar");
           const btnCollapse = $("btn-collapse-sidebar");
           const btnOpen = $("btn-open-sidebar");
-          const webSearchToggle = $("chat-web-search-toggle");
           const webSearchMaxResults = $("chat-web-search-max-results");
+          const deepMaxIter = $("chat-deep-max-iter");
+          const deepMaxChars = $("chat-deep-max-chars");
+          const deepSourcesPerQ = $("chat-deep-sources-per-q");
 
           // Load config into modal
           $("config-base-url").value = config.baseUrl;
@@ -2560,16 +3297,38 @@
           $("config-model-name").value = config.modelName;
           $("config-search-server").value = config.searchServerUrl;
 
-          // Web search persistence
-          webSearchToggle.checked =
-            localStorage.getItem("chat_standalone_web_search") === "true";
-          webSearchToggle.addEventListener("change", () => {
-            localStorage.setItem(
-              "chat_standalone_web_search",
-              String(webSearchToggle.checked),
-            );
+          // ── Research mode selector ──
+          const modeSelector = $("search-mode-selector");
+          const webSearchParams = $("chat-web-search-params");
+          const deepResearchParams = $("chat-deep-research-params");
+
+          function setResearchMode(mode) {
+            researchMode = mode;
+            modeSelector.querySelectorAll(".search-mode-btn").forEach((b) => {
+              b.classList.toggle("active", b.dataset.mode === mode);
+            });
+            if (webSearchParams)
+              webSearchParams.style.display =
+                mode === "web" || mode === "deep" ? "" : "none";
+            if (deepResearchParams)
+              deepResearchParams.style.display = mode === "deep" ? "" : "none";
+            localStorage.setItem("chat_standalone_research_mode", mode);
+          }
+
+          const savedMode = localStorage.getItem(
+            "chat_standalone_research_mode",
+          );
+          const initialMode =
+            savedMode === "web" || savedMode === "deep" ? savedMode : "off";
+          setResearchMode(initialMode);
+
+          modeSelector.querySelectorAll(".search-mode-btn").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              setResearchMode(btn.dataset.mode);
+            });
           });
 
+          // Web search param persistence
           const savedMaxResults = localStorage.getItem(
             "chat_standalone_web_search_max_results",
           );
@@ -2579,6 +3338,21 @@
               "chat_standalone_web_search_max_results",
               webSearchMaxResults.value,
             );
+          });
+
+          // Deep research param persistence
+          [
+            "chat-deep-max-iter",
+            "chat-deep-max-chars",
+            "chat-deep-sources-per-q",
+          ].forEach((id) => {
+            const el = $(id);
+            if (!el) return;
+            const saved = localStorage.getItem("chat_standalone_" + id);
+            if (saved) el.value = saved;
+            el.addEventListener("change", () => {
+              localStorage.setItem("chat_standalone_" + id, el.value);
+            });
           });
 
           // Auto-resize textarea
