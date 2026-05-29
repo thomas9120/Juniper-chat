@@ -33,6 +33,7 @@ const USER_AGENT =
 
 const app = express();
 app.use(express.json({ limit: "1mb" }));
+app.use("/docs", express.static(path.join(__dirname, "docs")));
 
 app.get("/", (req, res) => {
 	res.sendFile(path.join(__dirname, "chat.html"));

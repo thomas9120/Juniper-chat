@@ -141,6 +141,14 @@
       .app-header-title .dot.connected {
         background: var(--green);
       }
+      .app-logo {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        display: block;
+        object-fit: cover;
+        background: #ece4d2;
+      }
       .app-header-actions {
         display: flex;
         gap: var(--space-2);
@@ -1397,15 +1405,13 @@
       }
 
       .app-header-title::before {
-        content: "J";
+        content: none;
+      }
+
+      .app-logo {
         width: 32px;
         height: 32px;
-        border-radius: 8px;
-        display: grid;
-        place-items: center;
-        background: #ece4d2;
-        color: #171610;
-        font-weight: 800;
+        flex: 0 0 32px;
       }
 
       .app-header-title span:last-child {
@@ -1420,7 +1426,7 @@
       }
 
       .app-header-title span:last-child::after {
-        content: "OpenAI compatible studio";
+        content: "OpenAI compatible chat";
         display: block;
         color: var(--fg-muted);
         font-size: 12px;
@@ -2165,6 +2171,7 @@
     <!-- ═══ HEADER BAR ═══ -->
     <header class="app-header">
       <div class="app-header-title">
+        <img class="app-logo" src="docs/juniper-mark.png" alt="Juniper" />
         <span class="dot" id="server-dot"></span>
         <span>Chat</span>
       </div>
