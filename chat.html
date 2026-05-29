@@ -521,6 +521,42 @@
         line-height: 1.55;
         word-break: break-word;
       }
+      .chat-message-actions {
+        display: flex;
+        align-items: center;
+        gap: var(--space-1);
+      }
+      .chat-message.user .chat-message-actions {
+        justify-content: flex-end;
+      }
+      .chat-copy-btn {
+        width: 26px;
+        height: 26px;
+        padding: 0;
+        display: inline-grid;
+        place-items: center;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: var(--radius-sm);
+        background: rgba(255, 255, 255, 0.035);
+        color: var(--fg-muted);
+        cursor: pointer;
+        transition:
+          border-color var(--ease-fast),
+          color var(--ease-fast),
+          background var(--ease-fast);
+      }
+      .chat-copy-btn:hover {
+        background: rgba(255, 255, 255, 0.07);
+        border-color: rgba(255, 255, 255, 0.16);
+        color: var(--fg-bright);
+      }
+      .chat-copy-btn.copied {
+        color: #8d8d88;
+      }
+      .chat-copy-btn svg {
+        width: 14px;
+        height: 14px;
+      }
       .chat-message.user .chat-bubble {
         background: var(--accent-subtle);
         border: 1px solid var(--accent-border);
@@ -1571,6 +1607,14 @@
         padding: 15px 16px;
         font-size: 14px;
         line-height: 1.62;
+      }
+
+      .chat-copy-btn {
+        color: #8d8d88;
+      }
+
+      .chat-copy-btn:hover {
+        color: #a3a39d;
       }
 
       .chat-message.user .chat-bubble {
@@ -2978,6 +3022,57 @@
         // ═══════════════════════════════════════
         const $ = (id) => document.getElementById(id);
 
+        async function copyTextToClipboard(text) {
+          if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(text);
+            return;
+          }
+          const textarea = document.createElement("textarea");
+          textarea.value = text;
+          textarea.setAttribute("readonly", "");
+          textarea.style.position = "fixed";
+          textarea.style.opacity = "0";
+          document.body.appendChild(textarea);
+          textarea.select();
+          document.execCommand("copy");
+          textarea.remove();
+        }
+
+        function createCopyButton(bubble) {
+          const button = document.createElement("button");
+          button.className = "chat-copy-btn";
+          button.type = "button";
+          button.title = "Copy message";
+          button.setAttribute("aria-label", "Copy message");
+          button.innerHTML = `
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2" fill="none" stroke="currentColor" stroke-width="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+          `;
+          button.addEventListener("click", async () => {
+            const text = bubble.dataset.rawText || bubble.textContent || "";
+            if (!text.trim()) return;
+            try {
+              await copyTextToClipboard(text);
+              button.classList.add("copied");
+              button.title = "Copied";
+              button.setAttribute("aria-label", "Copied");
+              window.setTimeout(() => {
+                button.classList.remove("copied");
+                button.title = "Copy message";
+                button.setAttribute("aria-label", "Copy message");
+              }, 1200);
+            } catch (error) {
+              console.error("[chat] copy failed:", error);
+            }
+          });
+          const actions = document.createElement("div");
+          actions.className = "chat-message-actions";
+          actions.appendChild(button);
+          return actions;
+        }
+
         function renderChatMessage(role, content, sources) {
           const container = $("chat-messages");
           const empty = $("chat-empty");
@@ -3000,6 +3095,7 @@
           const contentWrap = document.createElement("div");
           contentWrap.className = "chat-message-content";
           contentWrap.appendChild(bubble);
+          contentWrap.appendChild(createCopyButton(bubble));
           // Render sources if provided
           if (
             role === "assistant" &&
