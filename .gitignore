@@ -4,3 +4,6 @@ search-server.log
 .pi/
 .harness/
 .codegraph/
+.playwright-mcp/
+playwright-report/
+test-results/
