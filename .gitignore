@@ -7,3 +7,4 @@ search-server.log
 .playwright-mcp/
 playwright-report/
 test-results/
+nul
