@@ -1680,48 +1680,41 @@
         display: grid;
         place-items: center;
         border-radius: 999px;
-        border: 1px solid rgba(255, 255, 255, 0.12);
+        border: 0;
+        background: transparent;
         box-shadow: none;
+        color: #8d8d88;
+        font-size: 0;
         transition:
-          background var(--ease-fast),
-          border-color var(--ease-fast),
           color var(--ease-fast),
           transform var(--ease-fast);
       }
 
-      #btn-chat-send {
-        background: #8d8d88;
-        color: #22231f;
-      }
-
+      #btn-chat-stop:hover,
       #btn-chat-send:hover {
-        background: #a3a39d;
-        border-color: rgba(255, 255, 255, 0.2);
-        color: #171815;
+        background: transparent;
+        color: #a3a39d;
       }
 
+      #btn-chat-stop:active,
       #btn-chat-send:active {
         transform: translateY(1px) scale(0.97);
-      }
-
-      #btn-chat-stop {
-        border-radius: 999px;
       }
 
       #btn-chat-send svg,
       #btn-chat-stop svg {
         width: 17px;
         height: 17px;
+        display: block;
       }
 
       #btn-chat-send svg {
-        display: block;
-        transform: translateY(0.8px);
         stroke-width: 2.4;
       }
 
-      #btn-chat-send {
-        font-size: 0;
+      #btn-chat-stop svg {
+        fill: currentColor;
+        stroke: none;
       }
 
       .chat-input-actions {
@@ -3178,7 +3171,6 @@
           } else {
             bubble.textContent += token;
           }
-          $("chat-messages").scrollTop = $("chat-messages").scrollHeight;
         }
 
         function finalizeChatStreamMarkdown(bubble) {
@@ -3188,7 +3180,6 @@
           delete bubble.dataset.streamingTextInitialized;
           // Post-process: convert [N] to citation badges outside code blocks
           processCitationBadges(bubble);
-          $("chat-messages").scrollTop = $("chat-messages").scrollHeight;
         }
 
         /** Walk text nodes outside <pre>/<code> and replace [N] with clickable badges */
