@@ -1184,13 +1184,41 @@
         border-top: 1px solid var(--border);
         padding-top: var(--space-2);
       }
+      .chat-source-panel-toggle {
+        width: 100%;
+        padding: 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-2);
+        border: 0;
+        background: transparent;
+        color: var(--fg-muted);
+        cursor: pointer;
+      }
+      .chat-source-panel-toggle:hover {
+        color: var(--fg-bright);
+      }
       .chat-source-panel-title {
         font-size: 10px;
         font-weight: 700;
-        color: var(--fg-muted);
+        color: inherit;
         text-transform: uppercase;
         letter-spacing: 0.5px;
-        margin-bottom: var(--space-1);
+      }
+      .chat-source-panel-chevron {
+        width: 14px;
+        height: 14px;
+        transition: transform var(--ease-fast);
+      }
+      .chat-source-panel.collapsed .chat-source-panel-chevron {
+        transform: rotate(-90deg);
+      }
+      .chat-source-panel-list {
+        margin-top: var(--space-1);
+      }
+      .chat-source-panel.collapsed .chat-source-panel-list {
+        display: none;
       }
       .chat-source-panel-card {
         padding: var(--space-2);
@@ -3049,11 +3077,41 @@
 
           // Full source panel with excerpts
           const panel = document.createElement("div");
-          panel.className = "chat-source-panel";
-          const panelTitle = document.createElement("div");
+          panel.className = "chat-source-panel collapsed";
+          const panelToggle = document.createElement("button");
+          panelToggle.className = "chat-source-panel-toggle";
+          panelToggle.type = "button";
+          panelToggle.setAttribute("aria-expanded", "false");
+          const panelTitle = document.createElement("span");
           panelTitle.className = "chat-source-panel-title";
           panelTitle.textContent = `Sources (${sources.length})`;
-          panel.appendChild(panelTitle);
+          const panelChevron = document.createElementNS(
+            "http://www.w3.org/2000/svg",
+            "svg",
+          );
+          panelChevron.classList.add("chat-source-panel-chevron");
+          panelChevron.setAttribute("viewBox", "0 0 24 24");
+          panelChevron.setAttribute("aria-hidden", "true");
+          const panelChevronPath = document.createElementNS(
+            "http://www.w3.org/2000/svg",
+            "path",
+          );
+          panelChevronPath.setAttribute("d", "m6 9 6 6 6-6");
+          panelChevronPath.setAttribute("fill", "none");
+          panelChevronPath.setAttribute("stroke", "currentColor");
+          panelChevronPath.setAttribute("stroke-width", "2");
+          panelChevronPath.setAttribute("stroke-linecap", "round");
+          panelChevronPath.setAttribute("stroke-linejoin", "round");
+          panelChevron.appendChild(panelChevronPath);
+          panelToggle.appendChild(panelTitle);
+          panelToggle.appendChild(panelChevron);
+          panelToggle.addEventListener("click", () => {
+            const isCollapsed = panel.classList.toggle("collapsed");
+            panelToggle.setAttribute("aria-expanded", String(!isCollapsed));
+          });
+          panel.appendChild(panelToggle);
+          const panelList = document.createElement("div");
+          panelList.className = "chat-source-panel-list";
           for (const source of sources) {
             const card = document.createElement("div");
             card.className = "chat-source-panel-card";
@@ -3079,8 +3137,9 @@
             card.appendChild(titleEl);
             card.appendChild(urlEl);
             if (source.snippet) card.appendChild(excerptEl);
-            panel.appendChild(card);
+            panelList.appendChild(card);
           }
+          panel.appendChild(panelList);
           wrap.appendChild(panel);
         }
 
@@ -3169,6 +3228,13 @@
                   const card = document.querySelector(
                     `.chat-source-panel-card[data-id="${m[1]}"]`,
                   );
+                  const panel = card?.closest(".chat-source-panel");
+                  if (panel?.classList.contains("collapsed")) {
+                    panel.classList.remove("collapsed");
+                    panel
+                      .querySelector(".chat-source-panel-toggle")
+                      ?.setAttribute("aria-expanded", "true");
+                  }
                   if (card)
                     card.scrollIntoView({
                       behavior: "smooth",
