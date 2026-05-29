@@ -14,6 +14,7 @@
 const express = require("express");
 const cheerio = require("cheerio");
 const { createHash } = require("crypto");
+const path = require("path");
 
 const PORT =
 	parseInt(
@@ -32,6 +33,10 @@ const USER_AGENT =
 
 const app = express();
 app.use(express.json({ limit: "1mb" }));
+
+app.get("/", (req, res) => {
+	res.sendFile(path.join(__dirname, "chat.html"));
+});
 
 // ── CORS (allow the chat.html from anywhere) ──
 app.use((req, res, next) => {
