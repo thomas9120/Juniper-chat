@@ -521,6 +521,42 @@
         line-height: 1.55;
         word-break: break-word;
       }
+      .chat-message-actions {
+        display: flex;
+        align-items: center;
+        gap: var(--space-1);
+      }
+      .chat-message.user .chat-message-actions {
+        justify-content: flex-end;
+      }
+      .chat-copy-btn {
+        width: 26px;
+        height: 26px;
+        padding: 0;
+        display: inline-grid;
+        place-items: center;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: var(--radius-sm);
+        background: rgba(255, 255, 255, 0.035);
+        color: var(--fg-muted);
+        cursor: pointer;
+        transition:
+          border-color var(--ease-fast),
+          color var(--ease-fast),
+          background var(--ease-fast);
+      }
+      .chat-copy-btn:hover {
+        background: rgba(255, 255, 255, 0.07);
+        border-color: rgba(255, 255, 255, 0.16);
+        color: var(--fg-bright);
+      }
+      .chat-copy-btn.copied {
+        color: #8d8d88;
+      }
+      .chat-copy-btn svg {
+        width: 14px;
+        height: 14px;
+      }
       .chat-message.user .chat-bubble {
         background: var(--accent-subtle);
         border: 1px solid var(--accent-border);
@@ -1184,13 +1220,41 @@
         border-top: 1px solid var(--border);
         padding-top: var(--space-2);
       }
+      .chat-source-panel-toggle {
+        width: 100%;
+        padding: 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-2);
+        border: 0;
+        background: transparent;
+        color: var(--fg-muted);
+        cursor: pointer;
+      }
+      .chat-source-panel-toggle:hover {
+        color: var(--fg-bright);
+      }
       .chat-source-panel-title {
         font-size: 10px;
         font-weight: 700;
-        color: var(--fg-muted);
+        color: inherit;
         text-transform: uppercase;
         letter-spacing: 0.5px;
-        margin-bottom: var(--space-1);
+      }
+      .chat-source-panel-chevron {
+        width: 14px;
+        height: 14px;
+        transition: transform var(--ease-fast);
+      }
+      .chat-source-panel.collapsed .chat-source-panel-chevron {
+        transform: rotate(-90deg);
+      }
+      .chat-source-panel-list {
+        margin-top: var(--space-1);
+      }
+      .chat-source-panel.collapsed .chat-source-panel-list {
+        display: none;
       }
       .chat-source-panel-card {
         padding: var(--space-2);
@@ -1545,6 +1609,14 @@
         line-height: 1.62;
       }
 
+      .chat-copy-btn {
+        color: #8d8d88;
+      }
+
+      .chat-copy-btn:hover {
+        color: #a3a39d;
+      }
+
       .chat-message.user .chat-bubble {
         border-color: var(--border-strong);
         border-top-right-radius: var(--radius-lg);
@@ -1652,48 +1724,41 @@
         display: grid;
         place-items: center;
         border-radius: 999px;
-        border: 1px solid rgba(255, 255, 255, 0.12);
+        border: 0;
+        background: transparent;
         box-shadow: none;
+        color: #8d8d88;
+        font-size: 0;
         transition:
-          background var(--ease-fast),
-          border-color var(--ease-fast),
           color var(--ease-fast),
           transform var(--ease-fast);
       }
 
-      #btn-chat-send {
-        background: #8d8d88;
-        color: #22231f;
-      }
-
+      #btn-chat-stop:hover,
       #btn-chat-send:hover {
-        background: #a3a39d;
-        border-color: rgba(255, 255, 255, 0.2);
-        color: #171815;
+        background: transparent;
+        color: #a3a39d;
       }
 
+      #btn-chat-stop:active,
       #btn-chat-send:active {
         transform: translateY(1px) scale(0.97);
-      }
-
-      #btn-chat-stop {
-        border-radius: 999px;
       }
 
       #btn-chat-send svg,
       #btn-chat-stop svg {
         width: 17px;
         height: 17px;
+        display: block;
       }
 
       #btn-chat-send svg {
-        display: block;
-        transform: translateY(0.8px);
         stroke-width: 2.4;
       }
 
-      #btn-chat-send {
-        font-size: 0;
+      #btn-chat-stop svg {
+        fill: currentColor;
+        stroke: none;
       }
 
       .chat-input-actions {
@@ -2957,6 +3022,57 @@
         // ═══════════════════════════════════════
         const $ = (id) => document.getElementById(id);
 
+        async function copyTextToClipboard(text) {
+          if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(text);
+            return;
+          }
+          const textarea = document.createElement("textarea");
+          textarea.value = text;
+          textarea.setAttribute("readonly", "");
+          textarea.style.position = "fixed";
+          textarea.style.opacity = "0";
+          document.body.appendChild(textarea);
+          textarea.select();
+          document.execCommand("copy");
+          textarea.remove();
+        }
+
+        function createCopyButton(bubble) {
+          const button = document.createElement("button");
+          button.className = "chat-copy-btn";
+          button.type = "button";
+          button.title = "Copy message";
+          button.setAttribute("aria-label", "Copy message");
+          button.innerHTML = `
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2" fill="none" stroke="currentColor" stroke-width="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+          `;
+          button.addEventListener("click", async () => {
+            const text = bubble.dataset.rawText || bubble.textContent || "";
+            if (!text.trim()) return;
+            try {
+              await copyTextToClipboard(text);
+              button.classList.add("copied");
+              button.title = "Copied";
+              button.setAttribute("aria-label", "Copied");
+              window.setTimeout(() => {
+                button.classList.remove("copied");
+                button.title = "Copy message";
+                button.setAttribute("aria-label", "Copy message");
+              }, 1200);
+            } catch (error) {
+              console.error("[chat] copy failed:", error);
+            }
+          });
+          const actions = document.createElement("div");
+          actions.className = "chat-message-actions";
+          actions.appendChild(button);
+          return actions;
+        }
+
         function renderChatMessage(role, content, sources) {
           const container = $("chat-messages");
           const empty = $("chat-empty");
@@ -2979,6 +3095,7 @@
           const contentWrap = document.createElement("div");
           contentWrap.className = "chat-message-content";
           contentWrap.appendChild(bubble);
+          contentWrap.appendChild(createCopyButton(bubble));
           // Render sources if provided
           if (
             role === "assistant" &&
@@ -3049,11 +3166,41 @@
 
           // Full source panel with excerpts
           const panel = document.createElement("div");
-          panel.className = "chat-source-panel";
-          const panelTitle = document.createElement("div");
+          panel.className = "chat-source-panel collapsed";
+          const panelToggle = document.createElement("button");
+          panelToggle.className = "chat-source-panel-toggle";
+          panelToggle.type = "button";
+          panelToggle.setAttribute("aria-expanded", "false");
+          const panelTitle = document.createElement("span");
           panelTitle.className = "chat-source-panel-title";
           panelTitle.textContent = `Sources (${sources.length})`;
-          panel.appendChild(panelTitle);
+          const panelChevron = document.createElementNS(
+            "http://www.w3.org/2000/svg",
+            "svg",
+          );
+          panelChevron.classList.add("chat-source-panel-chevron");
+          panelChevron.setAttribute("viewBox", "0 0 24 24");
+          panelChevron.setAttribute("aria-hidden", "true");
+          const panelChevronPath = document.createElementNS(
+            "http://www.w3.org/2000/svg",
+            "path",
+          );
+          panelChevronPath.setAttribute("d", "m6 9 6 6 6-6");
+          panelChevronPath.setAttribute("fill", "none");
+          panelChevronPath.setAttribute("stroke", "currentColor");
+          panelChevronPath.setAttribute("stroke-width", "2");
+          panelChevronPath.setAttribute("stroke-linecap", "round");
+          panelChevronPath.setAttribute("stroke-linejoin", "round");
+          panelChevron.appendChild(panelChevronPath);
+          panelToggle.appendChild(panelTitle);
+          panelToggle.appendChild(panelChevron);
+          panelToggle.addEventListener("click", () => {
+            const isCollapsed = panel.classList.toggle("collapsed");
+            panelToggle.setAttribute("aria-expanded", String(!isCollapsed));
+          });
+          panel.appendChild(panelToggle);
+          const panelList = document.createElement("div");
+          panelList.className = "chat-source-panel-list";
           for (const source of sources) {
             const card = document.createElement("div");
             card.className = "chat-source-panel-card";
@@ -3079,8 +3226,9 @@
             card.appendChild(titleEl);
             card.appendChild(urlEl);
             if (source.snippet) card.appendChild(excerptEl);
-            panel.appendChild(card);
+            panelList.appendChild(card);
           }
+          panel.appendChild(panelList);
           wrap.appendChild(panel);
         }
 
@@ -3119,7 +3267,6 @@
           } else {
             bubble.textContent += token;
           }
-          $("chat-messages").scrollTop = $("chat-messages").scrollHeight;
         }
 
         function finalizeChatStreamMarkdown(bubble) {
@@ -3129,7 +3276,6 @@
           delete bubble.dataset.streamingTextInitialized;
           // Post-process: convert [N] to citation badges outside code blocks
           processCitationBadges(bubble);
-          $("chat-messages").scrollTop = $("chat-messages").scrollHeight;
         }
 
         /** Walk text nodes outside <pre>/<code> and replace [N] with clickable badges */
@@ -3169,6 +3315,13 @@
                   const card = document.querySelector(
                     `.chat-source-panel-card[data-id="${m[1]}"]`,
                   );
+                  const panel = card?.closest(".chat-source-panel");
+                  if (panel?.classList.contains("collapsed")) {
+                    panel.classList.remove("collapsed");
+                    panel
+                      .querySelector(".chat-source-panel-toggle")
+                      ?.setAttribute("aria-expanded", "true");
+                  }
                   if (card)
                     card.scrollIntoView({
                       behavior: "smooth",
