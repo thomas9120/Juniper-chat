@@ -7,7 +7,9 @@ A self-contained web chat UI for any OpenAI-compatible API endpoint (e.g. llama.
 - Streaming chat with markdown rendering (code blocks, tables, headings, lists, etc.)
 - Conversation history saved in `localStorage`
 - Configurable sampler controls (temperature, top-p, top-k, min-p, repeat penalty, max tokens)
-- Web search integration — searches DuckDuckGo and injects page content into the conversation context
+- **Three response modes** — Chat (no search), Web (single-shot search + answer), Deep (multi-step agentic research)
+- **Deep Research** — iterative plan → search → assess → synthesize loop. LLM breaks your question into sub-queries, searches DuckDuckGo, reads pages in parallel, identifies gaps, and produces a cited report with inline `[N]` references
+- Citation badges — clickable `[N]` markers in responses link to source cards with title, URL, and excerpt
 - Optional search server (`server.js`) handles search queries and page text extraction with SSRF protection
 - System prompt support
 - Dark theme, responsive layout
