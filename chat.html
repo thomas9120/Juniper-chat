@@ -1608,6 +1608,10 @@
         background: rgba(255, 255, 255, 0.025);
       }
 
+      .chat-empty .suggestions {
+        display: none;
+      }
+
       .chat-input-area {
         padding: 0 var(--composer-inline-pad) clamp(10px, 2vh, 18px);
         border-top: 0;
@@ -1678,13 +1682,13 @@
 
       #btn-chat-send svg,
       #btn-chat-stop svg {
-        width: 15px;
-        height: 15px;
+        width: 17px;
+        height: 17px;
       }
 
       #btn-chat-send svg {
         display: block;
-        transform: translateY(-0.5px);
+        transform: translateY(0.8px);
         stroke-width: 2.4;
       }
 
