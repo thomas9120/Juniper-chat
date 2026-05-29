@@ -1,3 +1,6 @@
 node_modules/
 .pi-lens/
 search-server.log
+.pi/
+.harness/
+.codegraph/
