@@ -1,4 +1,4 @@
-# Chat-Standalone
+# Juniper Chat
 
 A self-contained web chat UI for any OpenAI-compatible API endpoint (e.g. llama.cpp server), with built-in web search powered by DuckDuckGo.
 
@@ -15,41 +15,9 @@ A self-contained web chat UI for any OpenAI-compatible API endpoint (e.g. llama.
 - Dark theme, responsive layout
 - Undo / regenerate messages
 
-## Prerequisites
+## Quick Start with Docker
 
-- [Node.js](https://nodejs.org/) (v18+ recommended)
-
-## Install
-
-```
-npm install
-```
-
-Or on Windows, double-click `install.bat`.
-
-## Usage
-
-1. Start the search server and open the chat UI:
-
-   ```
-   npm start
-   ```
-
-   Or on Windows, double-click `run.bat`.
-
-2. Click the **Settings** button in the top-right corner.
-3. Enter your API endpoint URL (e.g. `http://localhost:8080/v1/chat/completions`), an optional API key, and a model name.
-4. Start chatting.
-
-The search server runs on `http://localhost:3456` by default. Change the port with `--port`:
-
-```
-node server.js --port 4000
-```
-
-## Docker
-
-Run the app without installing Node.js locally.
+Docker is the recommended way to run Juniper Chat. It avoids a local Node.js setup and serves both the chat UI and the built-in search endpoints from one container.
 
 ### Prerequisites
 
@@ -74,9 +42,58 @@ docker run -p 8080:3456 juniper-chat
 
 Then open `http://localhost:8080`.
 
-### Note on API Connectivity
+### API Connectivity
 
-The chat UI connects directly to your API endpoint from the **browser** (not via the Docker container). The same API URL you would use running natively — e.g. `http://localhost:8080/v1/chat/completions` — works the same way in Docker, because the browser resolves `localhost` to the host machine where your LLM server is running.
+The chat UI connects directly to your API endpoint from the **browser**. If your LLM server is running on the host machine, use the same URL you would use outside Docker, such as:
+
+```text
+http://localhost:8080/v1/chat/completions
+```
+
+## Usage
+
+1. Open the app in your browser.
+2. Click the **Settings** button in the top-right corner.
+3. Enter your API endpoint URL, an optional API key, and a model name.
+4. Start chatting.
+
+The search server runs on `http://localhost:3456` by default inside the container.
+
+## Manual Install
+
+Use this path if you prefer to run Node.js directly instead of Docker.
+
+### Prerequisites
+
+- [Node.js](https://nodejs.org/) (v18+ recommended)
+
+### Install
+
+```bash
+npm install
+```
+
+Or on Windows, double-click `install.bat`.
+
+### Run
+
+```bash
+npm start
+```
+
+Or on Windows, double-click `run.bat`.
+
+### Custom Port
+
+Change the search server port with `--port`:
+
+```bash
+node server.js --port 4000
+```
+
+### Stop the Server
+
+On Windows, double-click `stop.bat` to stop the process listening on port `3456`.
 
 ## Files
 
@@ -87,6 +104,7 @@ The chat UI connects directly to your API endpoint from the **browser** (not via
 | `package.json` | Node.js dependencies (express, cheerio) |
 | `install.bat` | Windows helper to run `npm install` |
 | `run.bat` | Windows helper to start the server and open the chat |
+| `stop.bat` | Windows helper to stop the server on port `3456` |
 
 ## License
 

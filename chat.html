@@ -1164,6 +1164,78 @@
       .form-group select {
         cursor: pointer;
       }
+      .form-toggle {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-3);
+        padding: 10px 0;
+      }
+      .form-toggle-copy {
+        min-width: 0;
+      }
+      .form-toggle-title {
+        display: block;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--fg);
+      }
+      .form-toggle-desc {
+        display: block;
+        margin-top: 2px;
+        font-size: 11px;
+        color: var(--fg-muted);
+      }
+      .switch {
+        position: relative;
+        display: inline-flex;
+        width: 42px;
+        height: 24px;
+        flex: 0 0 auto;
+      }
+      .switch input {
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        opacity: 0;
+        cursor: pointer;
+      }
+      .switch-slider {
+        position: absolute;
+        inset: 0;
+        border: 1px solid var(--border-strong);
+        border-radius: 999px;
+        background: var(--bg-elevated);
+        cursor: pointer;
+        pointer-events: none;
+        transition:
+          background var(--ease-fast),
+          border-color var(--ease-fast);
+      }
+      .switch-slider::before {
+        content: "";
+        position: absolute;
+        top: 3px;
+        left: 3px;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: var(--fg-muted);
+        transition:
+          transform var(--ease-fast),
+          background var(--ease-fast);
+      }
+      .switch input:checked + .switch-slider {
+        background: var(--accent-subtle);
+        border-color: var(--accent-border);
+      }
+      .switch input:checked + .switch-slider::before {
+        transform: translateX(18px);
+        background: var(--accent);
+      }
+      .switch input:focus-visible + .switch-slider {
+        box-shadow: 0 0 0 3px var(--accent-subtle);
+      }
       .form-row {
         display: flex;
         gap: var(--space-2);
@@ -1420,6 +1492,35 @@
         --messages-inline-pad: clamp(20px, 6vw, 86px);
       }
 
+      body.theme-light {
+        --bg-base: #ebe7dc;
+        --bg-surface: rgba(250, 247, 238, 0.88);
+        --bg-raised: #f5f1e7;
+        --bg-elevated: #eee8da;
+        --bg-hover: #e5ddcc;
+        --fg: #2c3029;
+        --fg-muted: #68685f;
+        --fg-bright: #181b17;
+        --fg-faint: #8a887c;
+        --accent: #347f62;
+        --accent-hover: #28694f;
+        --accent-subtle: rgba(52, 127, 98, 0.1);
+        --accent-border: rgba(52, 127, 98, 0.3);
+        --green: #347f62;
+        --green-subtle: rgba(52, 127, 98, 0.1);
+        --green-border: rgba(52, 127, 98, 0.24);
+        --red: #b45555;
+        --red-subtle: rgba(180, 85, 85, 0.1);
+        --red-border: rgba(180, 85, 85, 0.24);
+        --cyan: #3b6fbb;
+        --magenta: #8b6b1f;
+        --border: rgba(64, 59, 46, 0.12);
+        --border-strong: rgba(64, 59, 46, 0.2);
+        --shadow-sm: 0 12px 34px rgba(58, 50, 34, 0.12);
+        --shadow-md: 0 24px 70px rgba(58, 50, 34, 0.18);
+        --shadow-lg: 0 30px 90px rgba(58, 50, 34, 0.24);
+      }
+
       html,
       body {
         background:
@@ -1431,6 +1532,13 @@
 
       body {
         letter-spacing: 0;
+      }
+
+      body.theme-light {
+        background:
+          radial-gradient(circle at 22% 8%, rgba(52, 127, 98, 0.14), transparent 28rem),
+          linear-gradient(145deg, #eee9dd 0%, #e8e1d2 48%, #f4efe5 100%);
+        color-scheme: light;
       }
 
       .app-header {
@@ -1445,6 +1553,10 @@
         backdrop-filter: blur(20px);
         box-shadow: none;
         padding: 0 14px;
+      }
+
+      body.theme-light .app-header {
+        background: rgba(250, 247, 238, 0.9);
       }
 
       body.history-panel-collapsed .app-header {
@@ -1597,6 +1709,11 @@
         background: rgba(0, 0, 0, 0.12);
       }
 
+      body.theme-light .chat-history-empty,
+      body.theme-light .sidebar-section {
+        background: rgba(255, 255, 255, 0.32);
+      }
+
       .chat-history-item {
         margin-bottom: 4px;
         padding: 10px;
@@ -1608,6 +1725,12 @@
       .chat-history-item:hover,
       .chat-history-item.active {
         background: rgba(232, 221, 199, 0.1);
+      }
+
+      body.theme-light .chat-history-item:hover,
+      body.theme-light .chat-history-item.active,
+      body.theme-light .chat-message.user .chat-bubble {
+        background: rgba(52, 127, 98, 0.1);
       }
 
       .chat-history-item-title {
@@ -1696,6 +1819,11 @@
         color: #ece4d2;
       }
 
+      body.theme-light .chat-avatar,
+      body.theme-light .chat-message.assistant .chat-avatar {
+        color: #f8f2e6;
+      }
+
       .chat-message.user .chat-avatar {
         background: #ece4d2;
         color: #171610;
@@ -1717,8 +1845,18 @@
         line-height: 1.62;
       }
 
+      body.theme-light .chat-bubble,
+      body.theme-light .chat-typing,
+      body.theme-light .chat-message.assistant .chat-bubble {
+        background: rgba(255, 255, 255, 0.46);
+      }
+
       .chat-copy-btn {
         color: #8d8d88;
+      }
+
+      body.theme-light .chat-copy-btn {
+        color: var(--fg-faint);
       }
 
       .chat-copy-btn:hover {
@@ -1745,10 +1883,21 @@
         color: #d7e1ff;
       }
 
+      body.theme-light .chat-bubble pre {
+        background: #f8f4ea;
+        border-color: rgba(59, 111, 187, 0.22);
+        color: #263451;
+      }
+
       .chat-bubble code {
         color: #d7e1ff;
         background: rgba(0, 0, 0, 0.22);
         border-radius: 5px;
+      }
+
+      body.theme-light .chat-bubble code {
+        background: rgba(52, 43, 25, 0.08);
+        color: #263451;
       }
 
       .chat-sources,
@@ -1762,6 +1911,12 @@
         border-color: var(--border);
         background: rgba(0, 0, 0, 0.12);
         color: #ece4d2;
+      }
+
+      body.theme-light .chat-source-chip,
+      body.theme-light .citation-badge {
+        background: rgba(255, 255, 255, 0.36);
+        color: var(--fg);
       }
 
       .chat-empty {
@@ -1807,6 +1962,12 @@
         display: grid;
         grid-template-columns: minmax(0, 1fr) auto auto;
         align-items: end;
+      }
+
+      body.theme-light .chat-input-row {
+        background: rgba(250, 247, 238, 0.94);
+        border-color: rgba(64, 59, 46, 0.18);
+        box-shadow: 0 18px 42px rgba(58, 50, 34, 0.14);
       }
 
       textarea.chat-input {
@@ -1904,6 +2065,10 @@
         color: var(--fg);
       }
 
+      body.theme-light .btn {
+        background: rgba(255, 255, 255, 0.38);
+      }
+
       .btn-primary {
         background: var(--accent);
         border-color: var(--accent);
@@ -1978,6 +2143,14 @@
         font-size: 13px;
       }
 
+      body.theme-light textarea.sidebar-system-prompt,
+      body.theme-light .chat-sidebar input[type="number"],
+      body.theme-light .form-group input[type="text"],
+      body.theme-light .form-group input[type="password"],
+      body.theme-light .form-group select {
+        background: rgba(255, 255, 255, 0.44);
+      }
+
       .sidebar-char-count {
         margin-bottom: 12px;
       }
@@ -2013,6 +2186,10 @@
         color: #ece4d2;
       }
 
+      body.theme-light .sidebar-sampler-value {
+        color: var(--fg-bright);
+      }
+
       .chat-sidebar input[type="range"] {
         height: 6px;
         background: rgba(255, 255, 255, 0.16);
@@ -2030,6 +2207,10 @@
         background: #191a17;
         border-color: var(--border-strong);
         border-radius: var(--radius-lg);
+      }
+
+      body.theme-light .modal-dialog {
+        background: #f8f4ea;
       }
 
       .form-group input[type="text"],
@@ -2881,6 +3062,16 @@
           <label class="form-label">Model Name</label>
           <input type="text" id="config-model-name" placeholder="local-model" />
         </div>
+        <div class="form-group form-toggle">
+          <span class="form-toggle-copy">
+            <span class="form-toggle-title">Light theme</span>
+            <span class="form-toggle-desc">Use a softer, brighter Juniper palette.</span>
+          </span>
+          <label class="switch" title="Toggle light theme">
+            <input type="checkbox" id="config-light-theme" />
+            <span class="switch-slider" aria-hidden="true"></span>
+          </label>
+        </div>
         <div class="form-group">
           <label class="form-label"
             >Search Server
@@ -2909,12 +3100,21 @@
         // CONFIG
         // ═══════════════════════════════════════
         const CONFIG_KEY = "chat_standalone_config";
+        const THEME_KEY = "chat_standalone_theme";
         const DEFAULT_CONFIG = {
           baseUrl: "http://localhost:8080/v1/chat/completions",
           apiKey: "",
           modelName: "local-model",
           searchServerUrl: "http://localhost:3456",
         };
+
+        function applyTheme(theme) {
+          const isLight = theme === "light";
+          document.body.classList.toggle("theme-light", isLight);
+          document
+            .querySelector('meta[name="color-scheme"]')
+            ?.setAttribute("content", isLight ? "light dark" : "dark light");
+        }
 
         function loadConfig() {
           try {
@@ -2935,6 +3135,7 @@
         }
 
         let config = loadConfig();
+        applyTheme(localStorage.getItem(THEME_KEY) === "light" ? "light" : "dark");
 
         // ═══════════════════════════════════════
         // STATE
@@ -4721,6 +4922,15 @@
           $("config-api-key").value = config.apiKey;
           $("config-model-name").value = config.modelName;
           $("config-search-server").value = config.searchServerUrl;
+          const lightThemeToggle = $("config-light-theme");
+          if (lightThemeToggle) {
+            lightThemeToggle.checked = localStorage.getItem(THEME_KEY) === "light";
+            lightThemeToggle.addEventListener("change", () => {
+              const theme = lightThemeToggle.checked ? "light" : "dark";
+              localStorage.setItem(THEME_KEY, theme);
+              applyTheme(theme);
+            });
+          }
 
           // ── Research mode selector ──
           const modeSelector = $("search-mode-selector");
@@ -4949,6 +5159,11 @@
             config.searchServerUrl =
               $("config-search-server").value.trim() ||
               DEFAULT_CONFIG.searchServerUrl;
+            if (lightThemeToggle) {
+              const theme = lightThemeToggle.checked ? "light" : "dark";
+              localStorage.setItem(THEME_KEY, theme);
+              applyTheme(theme);
+            }
             saveConfig(config);
             $("config-modal").classList.add("hidden");
             updateServerStatus();
