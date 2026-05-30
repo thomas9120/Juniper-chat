@@ -301,10 +301,35 @@
           opacity 0.2s ease;
       }
       .chat-history-panel.collapsed {
+        display: none;
         width: 0;
         opacity: 0;
         overflow: hidden;
         border: none;
+      }
+      .panel-reopen {
+        display: none;
+        align-items: center;
+        justify-content: center;
+        min-width: 36px;
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius-lg);
+        background: var(--bg-surface);
+        color: var(--fg-muted);
+        cursor: pointer;
+      }
+      .panel-reopen:hover {
+        color: var(--fg);
+        border-color: var(--accent-border);
+      }
+      .panel-reopen svg {
+        width: 16px;
+        height: 16px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
       }
       .sidebar-header {
         display: flex;
@@ -323,22 +348,40 @@
         letter-spacing: 0.5px;
       }
       .btn-toggle-sidebar {
-        background: none;
-        border: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        min-width: 58px;
+        height: 30px;
+        padding: 0 8px;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        background: rgba(255, 255, 255, 0.045);
         color: var(--fg-muted);
         cursor: pointer;
-        font-size: 16px;
-        padding: 2px 4px;
+        font-size: 11px;
+        font-family: var(--mono);
+        font-weight: 700;
         line-height: 1;
-        transition: color var(--ease-fast);
-        height: auto;
-        display: flex;
-        align-items: center;
+        transition:
+          color var(--ease-fast),
+          border-color var(--ease-fast),
+          background var(--ease-fast);
       }
       .btn-toggle-sidebar:hover {
-        color: var(--accent);
-        background: none;
-        border: none;
+        color: var(--fg);
+        background: var(--accent-subtle);
+        border-color: var(--accent-border);
+      }
+      .btn-toggle-sidebar svg {
+        width: 14px;
+        height: 14px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
       }
       .chat-history-list {
         flex: 1;
@@ -890,6 +933,7 @@
           opacity 0.2s ease;
       }
       .chat-sidebar.collapsed {
+        display: none;
         width: 0;
         opacity: 0;
         overflow: hidden;
@@ -1403,6 +1447,10 @@
         padding: 0 14px;
       }
 
+      body.history-panel-collapsed .app-header {
+        display: none;
+      }
+
       .app-header-title {
         gap: 12px;
       }
@@ -1455,6 +1503,18 @@
         overflow: hidden;
       }
 
+      .app-body.history-collapsed {
+        grid-template-columns: 40px minmax(420px, 1fr) var(--settings-col);
+      }
+
+      .app-body.settings-collapsed {
+        grid-template-columns: var(--history-col) minmax(420px, 1fr) 40px;
+      }
+
+      .app-body.history-collapsed.settings-collapsed {
+        grid-template-columns: 40px minmax(420px, 1fr) 40px;
+      }
+
       .chat-history-panel,
       .chat-main,
       .chat-sidebar {
@@ -1468,6 +1528,34 @@
       .chat-history-panel {
         width: auto;
         padding-top: var(--topbar-h);
+        grid-column: 1;
+        grid-row: 1;
+      }
+
+      .chat-main {
+        grid-column: 2;
+        grid-row: 1;
+      }
+
+      .chat-sidebar {
+        grid-column: 3;
+        grid-row: 1;
+      }
+
+      #btn-open-history {
+        grid-column: 1;
+        grid-row: 1;
+        margin-top: var(--topbar-h);
+      }
+
+      #btn-open-sidebar {
+        grid-column: 3;
+        grid-row: 1;
+      }
+
+      .app-body.history-collapsed #btn-open-history,
+      .app-body.settings-collapsed #btn-open-sidebar {
+        display: flex;
       }
 
       .chat-history-panel .sidebar-header {
@@ -1962,8 +2050,18 @@
           grid-template-columns: var(--history-col) minmax(0, 1fr);
         }
 
+        .app-body.history-collapsed,
+        .app-body.settings-collapsed,
+        .app-body.history-collapsed.settings-collapsed {
+          grid-template-columns: 40px minmax(0, 1fr);
+        }
+
         .chat-sidebar {
           display: none;
+        }
+
+        #btn-open-sidebar {
+          display: none !important;
         }
       }
 
@@ -1982,8 +2080,19 @@
           grid-template-columns: minmax(0, 1fr);
         }
 
+        .app-body.history-collapsed,
+        .app-body.settings-collapsed,
+        .app-body.history-collapsed.settings-collapsed {
+          grid-template-columns: minmax(0, 1fr);
+        }
+
+        .panel-reopen {
+          display: none !important;
+        }
+
         .chat-main {
           min-width: 0;
+          grid-column: 1;
         }
       }
 
@@ -2215,11 +2324,14 @@
             class="btn-toggle-sidebar"
             id="btn-collapse-history"
             title="Collapse history"
+            type="button"
+            aria-label="Collapse conversations"
+            aria-controls="chat-history-panel"
           >
-            <svg viewBox="0 0 24 24" width="14" height="14">
-              <line x1="18" y1="6" x2="6" y2="18" />
-              <line x1="6" y1="6" x2="18" y2="18" />
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m15 18-6-6 6-6" />
             </svg>
+            Hide
           </button>
         </div>
         <div class="chat-history-list" id="chat-history-list"></div>
@@ -2241,6 +2353,18 @@
           </button>
         </div>
       </div>
+      <button
+        class="panel-reopen"
+        id="btn-open-history"
+        type="button"
+        title="Open conversations"
+        aria-label="Open conversations"
+        aria-controls="chat-history-panel"
+      >
+        <svg viewBox="0 0 24 24">
+          <path d="m9 18 6-6-6-6" />
+        </svg>
+      </button>
 
       <!-- Chat Main -->
       <div class="chat-main">
@@ -2410,11 +2534,14 @@
             class="btn-toggle-sidebar"
             id="btn-collapse-sidebar"
             title="Collapse settings"
+            type="button"
+            aria-label="Collapse settings"
+            aria-controls="chat-sidebar"
           >
-            <svg viewBox="0 0 24 24" width="14" height="14">
-              <line x1="18" y1="6" x2="6" y2="18" />
-              <line x1="6" y1="6" x2="18" y2="18" />
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m9 18 6-6-6-6" />
             </svg>
+            Hide
           </button>
         </div>
         <div class="sidebar-body">
@@ -2682,7 +2809,7 @@
               <div class="sidebar-sampler-label">
                 <span class="sidebar-sampler-text">Max Tokens</span>
                 <span class="sidebar-sampler-value" id="chat-val-max-tokens"
-                  >512</span
+                  >4096</span
                 >
               </div>
               <div class="sidebar-sampler-desc">
@@ -2694,12 +2821,24 @@
                 min="64"
                 max="32768"
                 step="64"
-                value="512"
+                value="4096"
               />
             </div>
           </div>
         </div>
       </div>
+      <button
+        class="panel-reopen"
+        id="btn-open-sidebar"
+        type="button"
+        title="Open settings"
+        aria-label="Open settings"
+        aria-controls="chat-sidebar"
+      >
+        <svg viewBox="0 0 24 24">
+          <path d="m15 18-6-6 6-6" />
+        </svg>
+      </button>
     </div>
 
     <!-- ═══ SERVER CONFIG MODAL ═══ -->
@@ -4554,6 +4693,7 @@
           const regenBtn = $("btn-chat-regenerate");
           const sysPrompt = $("chat-system-prompt");
           const sysCharCount = $("chat-sys-char-count");
+          const appBody = document.querySelector(".app-body");
           const sidebar = $("chat-sidebar");
           const btnCollapse = $("btn-collapse-sidebar");
           const btnOpen = $("btn-open-sidebar");
@@ -4561,6 +4701,9 @@
           const deepMaxIter = $("chat-deep-max-iter");
           const deepMaxChars = $("chat-deep-max-chars");
           const deepSourcesPerQ = $("chat-deep-sources-per-q");
+          const historyPanel = $("chat-history-panel");
+          const btnCollapseHistory = $("btn-collapse-history");
+          const btnOpenHistory = $("btn-open-history");
 
           // Load config into modal
           $("config-base-url").value = config.baseUrl;
@@ -4652,19 +4795,68 @@
           });
           sysCharCount.textContent = "0 chars";
 
-          // Sidebar collapse
-          btnCollapse.addEventListener("click", () => {
-            sidebar.classList.add("collapsed");
+          // Side panel collapse state
+          function setSettingsCollapsed(collapsed, persist = true) {
+            if (!sidebar || !appBody) return;
+            sidebar.classList.toggle("collapsed", collapsed);
+            appBody.classList.toggle("settings-collapsed", collapsed);
+            sidebar.setAttribute("aria-hidden", collapsed ? "true" : "false");
+            btnCollapse?.setAttribute("aria-expanded", collapsed ? "false" : "true");
+            btnOpen?.setAttribute("aria-expanded", collapsed ? "false" : "true");
+            if (persist)
+              localStorage.setItem(
+                "chat_standalone_settings_collapsed",
+                collapsed ? "1" : "0",
+              );
+          }
+
+          function setHistoryCollapsed(collapsed, persist = true) {
+            if (!historyPanel || !appBody) return;
+            historyPanel.classList.toggle("collapsed", collapsed);
+            appBody.classList.toggle("history-collapsed", collapsed);
+            document.body.classList.toggle("history-panel-collapsed", collapsed);
+            historyPanel.setAttribute("aria-hidden", collapsed ? "true" : "false");
+            btnCollapseHistory?.setAttribute(
+              "aria-expanded",
+              collapsed ? "false" : "true",
+            );
+            btnOpenHistory?.setAttribute(
+              "aria-expanded",
+              collapsed ? "false" : "true",
+            );
+            if (persist)
+              localStorage.setItem(
+                "chat_standalone_history_collapsed",
+                collapsed ? "1" : "0",
+              );
+          }
+
+          setSettingsCollapsed(
+            localStorage.getItem("chat_standalone_settings_collapsed") === "1",
+            false,
+          );
+          setHistoryCollapsed(
+            localStorage.getItem("chat_standalone_history_collapsed") === "1",
+            false,
+          );
+
+          btnCollapse?.addEventListener("click", () => {
+            setSettingsCollapsed(true);
+            btnOpen?.focus();
+          });
+          btnOpen?.addEventListener("click", () => {
+            setSettingsCollapsed(false);
+            btnCollapse?.focus();
           });
 
-          // History collapse
-          const historyPanel = $("chat-history-panel");
-          const btnCollapseHistory = $("btn-collapse-history");
-          if (btnCollapseHistory && historyPanel) {
-            btnCollapseHistory.addEventListener("click", () => {
-              historyPanel.classList.add("collapsed");
-            });
-          }
+          btnCollapseHistory?.addEventListener("click", () => {
+            setHistoryCollapsed(true);
+            btnOpenHistory?.focus();
+          });
+          btnOpenHistory?.addEventListener("click", () => {
+            setHistoryCollapsed(false);
+            btnCollapseHistory?.focus();
+          });
 
           // New chat
           if ($("btn-chat-new")) {
