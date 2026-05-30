@@ -1448,6 +1448,17 @@
       }
 
       body.history-panel-collapsed .app-header {
+        width: 40px;
+        height: 40px;
+        padding: 4px;
+        border-radius: var(--radius-lg);
+      }
+
+      body.history-panel-collapsed .app-header .app-header-title {
+        gap: 0;
+      }
+
+      body.history-panel-collapsed .app-header .app-header-title span {
         display: none;
       }
 
@@ -2284,7 +2295,7 @@
     <!-- ═══ HEADER BAR ═══ -->
     <header class="app-header">
       <div class="app-header-title">
-        <img class="app-logo" src="docs/juniper-mark.png" alt="Juniper" />
+        <img class="app-logo" src="/docs/juniper-mark.png" alt="Juniper" />
         <span class="dot" id="server-dot"></span>
         <span>Chat</span>
       </div>
