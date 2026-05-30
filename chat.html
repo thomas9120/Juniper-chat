@@ -876,6 +876,8 @@
       .chat-sidebar {
         width: 280px;
         flex-shrink: 0;
+        min-height: 0;
+        max-height: 100%;
         display: flex;
         flex-direction: column;
         border: 1px solid var(--border-strong);
@@ -895,6 +897,7 @@
       }
       .sidebar-body {
         flex: 1;
+        min-height: 0;
         overflow-y: auto;
         padding: var(--space-4);
         display: flex;
@@ -1844,6 +1847,7 @@
       }
 
       .sidebar-section {
+        flex: 0 0 auto;
         border: 1px solid var(--border);
         border-radius: var(--radius-lg);
         background: rgba(0, 0, 0, 0.12);
@@ -4038,6 +4042,60 @@
           return null;
         }
 
+        /** Normalize planner/assessor output into plain search query strings. */
+        function normalizeSearchQueries(value, fallbackQuery, maxQueries = 5) {
+          const queryFields = [
+            "query",
+            "searchQuery",
+            "search_query",
+            "q",
+            "text",
+            "title",
+          ];
+          const queries = [];
+
+          function addQuery(item) {
+            let queryText = "";
+            if (typeof item === "string") {
+              queryText = item;
+            } else if (Array.isArray(item)) {
+              for (const nested of item) addQuery(nested);
+              return;
+            } else if (item && typeof item === "object") {
+              for (const field of queryFields) {
+                if (typeof item[field] === "string") {
+                  queryText = item[field];
+                  break;
+                }
+              }
+              if (!queryText) {
+                for (const nested of Object.values(item)) addQuery(nested);
+                return;
+              }
+            }
+
+            queryText = queryText
+              .replace(/^\s*(?:[-*]|\d+[.)])\s*/, "")
+              .trim();
+            if (queryText && !queries.includes(queryText)) {
+              queries.push(queryText.slice(0, 180));
+            }
+            if (queries.length >= maxQueries) return;
+          }
+
+          if (Array.isArray(value)) {
+            for (const item of value) {
+              addQuery(item);
+              if (queries.length >= maxQueries) break;
+            }
+          } else if (value && typeof value === "object") {
+            addQuery(value);
+          }
+
+          if (queries.length > 0) return queries;
+          return fallbackQuery ? [String(fallbackQuery).slice(0, 180)] : [];
+        }
+
         function sleep(ms) {
           return new Promise((r) => setTimeout(r, ms));
         }
@@ -4151,10 +4209,11 @@
             );
             if (signal.aborted) throw new DOMException("Aborted", "AbortError");
 
-            let subQueries = extractJson(planResponse);
-            if (!Array.isArray(subQueries) || subQueries.length === 0) {
-              subQueries = [query.slice(0, 180)];
-            }
+            let subQueries = normalizeSearchQueries(
+              extractJson(planResponse),
+              query,
+              5,
+            );
 
             // ── Phase 2: Iterative search loop ──
             let iteration = 0;
@@ -4245,11 +4304,15 @@
                 if (signal.aborted)
                   throw new DOMException("Aborted", "AbortError");
 
-                const newQueries = extractJson(assessResponse);
-                if (!Array.isArray(newQueries) || newQueries.length === 0) {
+                const newQueries = normalizeSearchQueries(
+                  extractJson(assessResponse),
+                  "",
+                  3,
+                );
+                if (newQueries.length === 0) {
                   break;
                 }
-                subQueries = newQueries.slice(0, 3);
+                subQueries = newQueries;
               }
             }
 

@@ -8,3 +8,4 @@ search-server.log
 playwright-report/
 test-results/
 nul
+*.err
