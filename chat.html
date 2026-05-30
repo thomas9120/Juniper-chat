@@ -301,10 +301,35 @@
           opacity 0.2s ease;
       }
       .chat-history-panel.collapsed {
+        display: none;
         width: 0;
         opacity: 0;
         overflow: hidden;
         border: none;
+      }
+      .panel-reopen {
+        display: none;
+        align-items: center;
+        justify-content: center;
+        min-width: 36px;
+        border: 1px solid var(--border-strong);
+        border-radius: var(--radius-lg);
+        background: var(--bg-surface);
+        color: var(--fg-muted);
+        cursor: pointer;
+      }
+      .panel-reopen:hover {
+        color: var(--fg);
+        border-color: var(--accent-border);
+      }
+      .panel-reopen svg {
+        width: 16px;
+        height: 16px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
       }
       .sidebar-header {
         display: flex;
@@ -323,22 +348,40 @@
         letter-spacing: 0.5px;
       }
       .btn-toggle-sidebar {
-        background: none;
-        border: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        min-width: 58px;
+        height: 30px;
+        padding: 0 8px;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        background: rgba(255, 255, 255, 0.045);
         color: var(--fg-muted);
         cursor: pointer;
-        font-size: 16px;
-        padding: 2px 4px;
+        font-size: 11px;
+        font-family: var(--mono);
+        font-weight: 700;
         line-height: 1;
-        transition: color var(--ease-fast);
-        height: auto;
-        display: flex;
-        align-items: center;
+        transition:
+          color var(--ease-fast),
+          border-color var(--ease-fast),
+          background var(--ease-fast);
       }
       .btn-toggle-sidebar:hover {
-        color: var(--accent);
-        background: none;
-        border: none;
+        color: var(--fg);
+        background: var(--accent-subtle);
+        border-color: var(--accent-border);
+      }
+      .btn-toggle-sidebar svg {
+        width: 14px;
+        height: 14px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
       }
       .chat-history-list {
         flex: 1;
@@ -876,6 +919,8 @@
       .chat-sidebar {
         width: 280px;
         flex-shrink: 0;
+        min-height: 0;
+        max-height: 100%;
         display: flex;
         flex-direction: column;
         border: 1px solid var(--border-strong);
@@ -888,6 +933,7 @@
           opacity 0.2s ease;
       }
       .chat-sidebar.collapsed {
+        display: none;
         width: 0;
         opacity: 0;
         overflow: hidden;
@@ -895,6 +941,7 @@
       }
       .sidebar-body {
         flex: 1;
+        min-height: 0;
         overflow-y: auto;
         padding: var(--space-4);
         display: flex;
@@ -1400,6 +1447,10 @@
         padding: 0 14px;
       }
 
+      body.history-panel-collapsed .app-header {
+        display: none;
+      }
+
       .app-header-title {
         gap: 12px;
       }
@@ -1452,6 +1503,18 @@
         overflow: hidden;
       }
 
+      .app-body.history-collapsed {
+        grid-template-columns: 40px minmax(420px, 1fr) var(--settings-col);
+      }
+
+      .app-body.settings-collapsed {
+        grid-template-columns: var(--history-col) minmax(420px, 1fr) 40px;
+      }
+
+      .app-body.history-collapsed.settings-collapsed {
+        grid-template-columns: 40px minmax(420px, 1fr) 40px;
+      }
+
       .chat-history-panel,
       .chat-main,
       .chat-sidebar {
@@ -1465,6 +1528,34 @@
       .chat-history-panel {
         width: auto;
         padding-top: var(--topbar-h);
+        grid-column: 1;
+        grid-row: 1;
+      }
+
+      .chat-main {
+        grid-column: 2;
+        grid-row: 1;
+      }
+
+      .chat-sidebar {
+        grid-column: 3;
+        grid-row: 1;
+      }
+
+      #btn-open-history {
+        grid-column: 1;
+        grid-row: 1;
+        margin-top: var(--topbar-h);
+      }
+
+      #btn-open-sidebar {
+        grid-column: 3;
+        grid-row: 1;
+      }
+
+      .app-body.history-collapsed #btn-open-history,
+      .app-body.settings-collapsed #btn-open-sidebar {
+        display: flex;
       }
 
       .chat-history-panel .sidebar-header {
@@ -1844,6 +1935,7 @@
       }
 
       .sidebar-section {
+        flex: 0 0 auto;
         border: 1px solid var(--border);
         border-radius: var(--radius-lg);
         background: rgba(0, 0, 0, 0.12);
@@ -1958,8 +2050,18 @@
           grid-template-columns: var(--history-col) minmax(0, 1fr);
         }
 
+        .app-body.history-collapsed,
+        .app-body.settings-collapsed,
+        .app-body.history-collapsed.settings-collapsed {
+          grid-template-columns: 40px minmax(0, 1fr);
+        }
+
         .chat-sidebar {
           display: none;
+        }
+
+        #btn-open-sidebar {
+          display: none !important;
         }
       }
 
@@ -1978,8 +2080,19 @@
           grid-template-columns: minmax(0, 1fr);
         }
 
+        .app-body.history-collapsed,
+        .app-body.settings-collapsed,
+        .app-body.history-collapsed.settings-collapsed {
+          grid-template-columns: minmax(0, 1fr);
+        }
+
+        .panel-reopen {
+          display: none !important;
+        }
+
         .chat-main {
           min-width: 0;
+          grid-column: 1;
         }
       }
 
@@ -2211,11 +2324,14 @@
             class="btn-toggle-sidebar"
             id="btn-collapse-history"
             title="Collapse history"
+            type="button"
+            aria-label="Collapse conversations"
+            aria-controls="chat-history-panel"
           >
-            <svg viewBox="0 0 24 24" width="14" height="14">
-              <line x1="18" y1="6" x2="6" y2="18" />
-              <line x1="6" y1="6" x2="18" y2="18" />
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m15 18-6-6 6-6" />
             </svg>
+            Hide
           </button>
         </div>
         <div class="chat-history-list" id="chat-history-list"></div>
@@ -2237,6 +2353,18 @@
           </button>
         </div>
       </div>
+      <button
+        class="panel-reopen"
+        id="btn-open-history"
+        type="button"
+        title="Open conversations"
+        aria-label="Open conversations"
+        aria-controls="chat-history-panel"
+      >
+        <svg viewBox="0 0 24 24">
+          <path d="m9 18 6-6-6-6" />
+        </svg>
+      </button>
 
       <!-- Chat Main -->
       <div class="chat-main">
@@ -2406,11 +2534,14 @@
             class="btn-toggle-sidebar"
             id="btn-collapse-sidebar"
             title="Collapse settings"
+            type="button"
+            aria-label="Collapse settings"
+            aria-controls="chat-sidebar"
           >
-            <svg viewBox="0 0 24 24" width="14" height="14">
-              <line x1="18" y1="6" x2="6" y2="18" />
-              <line x1="6" y1="6" x2="18" y2="18" />
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m9 18 6-6-6-6" />
             </svg>
+            Hide
           </button>
         </div>
         <div class="sidebar-body">
@@ -2678,7 +2809,7 @@
               <div class="sidebar-sampler-label">
                 <span class="sidebar-sampler-text">Max Tokens</span>
                 <span class="sidebar-sampler-value" id="chat-val-max-tokens"
-                  >512</span
+                  >4096</span
                 >
               </div>
               <div class="sidebar-sampler-desc">
@@ -2690,12 +2821,24 @@
                 min="64"
                 max="32768"
                 step="64"
-                value="512"
+                value="4096"
               />
             </div>
           </div>
         </div>
       </div>
+      <button
+        class="panel-reopen"
+        id="btn-open-sidebar"
+        type="button"
+        title="Open settings"
+        aria-label="Open settings"
+        aria-controls="chat-sidebar"
+      >
+        <svg viewBox="0 0 24 24">
+          <path d="m15 18-6-6 6-6" />
+        </svg>
+      </button>
     </div>
 
     <!-- ═══ SERVER CONFIG MODAL ═══ -->
@@ -2816,11 +2959,11 @@
         }
 
         const DEEP_RESEARCH_PROMPTS = {
-          plan: "You are a research planner. Break the user's question into 3-5 specific search queries that will gather comprehensive information. Return ONLY a JSON array of strings, nothing else.",
+          plan: "You are a research planner. Break the user's question into 3-5 diverse, non-overlapping search queries that cover different angles, current facts, and authoritative sources. Return ONLY a JSON array of strings, nothing else.",
           assess:
             "You are a research analyst. Review the collected sources and identify what information is still missing to fully answer the question. Return ONLY a JSON array of follow-up search queries (max 3), or an empty array [] if the sources are sufficient.",
           synthesize:
-            "You are a research writer. Synthesize the collected sources into a comprehensive, well-cited report. Use inline citations like [1], [2] etc. to reference sources. If sources are insufficient, acknowledge limitations. Write in clear markdown with sections.",
+            "You are a research writer. Synthesize the collected sources into a comprehensive, well-cited report. Cite only the provided source numbers like [1], [2] for factual claims. Do not invent citations or cite sources that are not listed. If sources are insufficient, acknowledge limitations. Write in clear markdown with sections.",
         };
 
         const SAMPLER_MAP = {
@@ -3594,16 +3737,15 @@
 
               if (partial) {
                 // Aborted mid-loop — show partial sources as response
-                assistantBubble.textContent =
+                const partialMessage =
                   "*Research was interrupted.* Collected " +
                   sources.length +
-                  " sources before cancellation.\n\n" +
-                  sources
-                    .map((s) => `[${s.index}] ${s.title} — ${s.url}`)
-                    .join("\n");
+                  " sources before cancellation; synthesis was not completed.";
+                assistantBubble.textContent = partialMessage;
+                renderChatSources(assistantBubble, sources);
                 chatMessages.push({
                   role: "assistant",
-                  content: assistantBubble.textContent,
+                  content: partialMessage,
                   sources: sources,
                 });
                 saveCurrentConversation();
@@ -4038,6 +4180,60 @@
           return null;
         }
 
+        /** Normalize planner/assessor output into plain search query strings. */
+        function normalizeSearchQueries(value, fallbackQuery, maxQueries = 5) {
+          const queryFields = [
+            "query",
+            "searchQuery",
+            "search_query",
+            "q",
+            "text",
+            "title",
+          ];
+          const queries = [];
+
+          function addQuery(item) {
+            let queryText = "";
+            if (typeof item === "string") {
+              queryText = item;
+            } else if (Array.isArray(item)) {
+              for (const nested of item) addQuery(nested);
+              return;
+            } else if (item && typeof item === "object") {
+              for (const field of queryFields) {
+                if (typeof item[field] === "string") {
+                  queryText = item[field];
+                  break;
+                }
+              }
+              if (!queryText) {
+                for (const nested of Object.values(item)) addQuery(nested);
+                return;
+              }
+            }
+
+            queryText = queryText
+              .replace(/^\s*(?:[-*]|\d+[.)])\s*/, "")
+              .trim();
+            if (queryText && !queries.includes(queryText)) {
+              queries.push(queryText.slice(0, 180));
+            }
+            if (queries.length >= maxQueries) return;
+          }
+
+          if (Array.isArray(value)) {
+            for (const item of value) {
+              addQuery(item);
+              if (queries.length >= maxQueries) break;
+            }
+          } else if (value && typeof value === "object") {
+            addQuery(value);
+          }
+
+          if (queries.length > 0) return queries;
+          return fallbackQuery ? [String(fallbackQuery).slice(0, 180)] : [];
+        }
+
         function sleep(ms) {
           return new Promise((r) => setTimeout(r, ms));
         }
@@ -4049,19 +4245,30 @@
           constructor() {
             this.sources = [];
             this.urlIndex = new Map();
+            this.domainCounts = new Map();
           }
-          add(url, title, excerpt) {
-            const normalized = url.replace(/\/+$/, "");
+          add(url, title, excerpt, metadata = {}) {
+            const normalized = normalizeResearchUrl(url);
             if (this.urlIndex.has(normalized))
               return this.urlIndex.get(normalized);
+            const domain = getUrlDomain(normalized);
             const id = this.sources.length + 1;
             this.sources.push({
               id,
               url: normalized,
               title,
               excerpt: excerpt || "",
+              note: metadata.note || "",
+              score: metadata.score || 0,
+              fetched: !!metadata.fetched,
+              domain,
+              finalUrl: metadata.finalUrl || normalized,
+              contentType: metadata.contentType || "",
+              length: metadata.length || (excerpt || "").length,
             });
             this.urlIndex.set(normalized, id);
+            if (domain)
+              this.domainCounts.set(domain, (this.domainCounts.get(domain) || 0) + 1);
             return id;
           }
           getContext(maxCharsPerSource) {
@@ -4079,6 +4286,8 @@
               title: s.title,
               url: s.url,
               snippet: s.excerpt.slice(0, 200),
+              note: s.note,
+              score: s.score,
             }));
           }
           get count() {
@@ -4102,19 +4311,156 @@
           }
         }
 
+        const TRACKING_PARAMS = new Set([
+          "utm_source",
+          "utm_medium",
+          "utm_campaign",
+          "utm_term",
+          "utm_content",
+          "utm_id",
+          "fbclid",
+          "gclid",
+          "mc_cid",
+          "mc_eid",
+        ]);
+
+        function normalizeResearchUrl(url) {
+          try {
+            const parsed = new URL(url);
+            parsed.hash = "";
+            for (const key of Array.from(parsed.searchParams.keys())) {
+              if (TRACKING_PARAMS.has(key.toLowerCase())) {
+                parsed.searchParams.delete(key);
+              }
+            }
+            parsed.pathname = parsed.pathname.replace(/\/+$/, "") || "/";
+            return parsed.toString().replace(/\/$/, "");
+          } catch {
+            return String(url || "").replace(/[?#].*$/, "").replace(/\/+$/, "");
+          }
+        }
+
+        function getUrlDomain(url) {
+          try {
+            return new URL(url).hostname.replace(/^www\./i, "").toLowerCase();
+          } catch {
+            return "";
+          }
+        }
+
+        function researchTerms(text) {
+          const stop = new Set([
+            "about",
+            "after",
+            "also",
+            "from",
+            "have",
+            "into",
+            "that",
+            "their",
+            "there",
+            "this",
+            "what",
+            "when",
+            "where",
+            "which",
+            "with",
+            "would",
+          ]);
+          return String(text || "")
+            .toLowerCase()
+            .match(/[a-z0-9][a-z0-9-]{2,}/g)
+            ?.filter((t) => !stop.has(t))
+            .slice(0, 24) || [];
+        }
+
+        function scoreResearchSource(result, pageData, query, tracker) {
+          const fetchedText = pageData?.text || "";
+          const snippet = result.snippet || "";
+          const title = pageData?.title || result.title || result.url;
+          const searchable = `${title}\n${snippet}\n${fetchedText}`.toLowerCase();
+          const terms = researchTerms(query);
+          const matches = new Set(terms.filter((term) => searchable.includes(term)));
+          const domain = getUrlDomain(pageData?.finalUrl || pageData?.url || result.url);
+          const domainCount = tracker?.domainCounts?.get(domain) || 0;
+          const length = pageData?.length || fetchedText.length || snippet.length;
+          let score = 0;
+          if (pageData?.ok || fetchedText) score += 30;
+          if (length > 1200) score += 25;
+          else if (length > 500) score += 15;
+          else if (length > 160) score += 6;
+          score += Math.min(matches.size * 7, 35);
+          if (snippet) score += 6;
+          if (domainCount === 0) score += 10;
+          else score -= Math.min(domainCount * 12, 30);
+          return {
+            score,
+            domain,
+            fetched: !!fetchedText,
+            title,
+            text: fetchedText || snippet,
+            finalUrl: pageData?.finalUrl || pageData?.url || result.url,
+            contentType: pageData?.contentType || "",
+            length,
+            note: matches.size
+              ? `Matches: ${Array.from(matches).slice(0, 5).join(", ")}`
+              : fetchedText
+                ? "Fetched page text; limited direct query-term overlap."
+                : "Search snippet fallback; page text was unavailable.",
+          };
+        }
+
+        function selectResearchSources(results, fetchResults, query, tracker) {
+          const candidates = results
+            .map((r, index) => {
+              const fr = fetchResults[index];
+              const pageData =
+                fr?.status === "fulfilled" && fr.value ? fr.value : null;
+              const scored = scoreResearchSource(r, pageData, query, tracker);
+              return { result: r, pageData, ...scored };
+            })
+            .filter((c) => c.text || c.result.snippet);
+
+          const selected = [];
+          const domainSeen = new Map();
+          for (const candidate of candidates.sort((a, b) => b.score - a.score)) {
+            const domainHits = domainSeen.get(candidate.domain) || 0;
+            if (domainHits >= 1 && candidate.score < 70) continue;
+            selected.push(candidate);
+            if (candidate.domain)
+              domainSeen.set(candidate.domain, domainHits + 1);
+          }
+          return selected.length > 0 ? selected : candidates;
+        }
+
+        window.JuniperResearchTest = {
+          extractJson,
+          normalizeSearchQueries,
+          normalizeResearchUrl,
+          scoreResearchSource,
+          selectResearchSources,
+          SourceTracker,
+        };
+
         /** Build research context string with adaptive budget */
         function buildResearchContext(tracker, budgetChars) {
           const sources = tracker.sources;
           if (sources.length === 0) return "";
-          const charsPerSource = Math.max(
-            500,
-            Math.floor(budgetChars / (sources.length + 2)),
+          const maxScore = Math.max(...sources.map((s) => s.score || 1), 1);
+          const weightTotal = sources.reduce(
+            (sum, s) => sum + Math.max(0.5, (s.score || 1) / maxScore),
+            0,
           );
           const parts = [];
           for (const s of sources) {
-            const excerpt = (s.excerpt || "").slice(0, charsPerSource);
+            const weight = Math.max(0.5, (s.score || 1) / maxScore);
+            const charsForSource = Math.max(
+              500,
+              Math.floor((budgetChars * weight) / weightTotal),
+            );
+            const excerpt = (s.excerpt || "").slice(0, charsForSource);
             parts.push(
-              `[${s.id}] ${s.title}\nURL: ${s.url}\nContent excerpt:\n${excerpt}`,
+              `[${s.id}] ${s.title}\nURL: ${s.url}\nSource note: ${s.note || "No note"}\nContent excerpt:\n${excerpt}`,
             );
           }
           return (
@@ -4151,10 +4497,11 @@
             );
             if (signal.aborted) throw new DOMException("Aborted", "AbortError");
 
-            let subQueries = extractJson(planResponse);
-            if (!Array.isArray(subQueries) || subQueries.length === 0) {
-              subQueries = [query.slice(0, 180)];
-            }
+            let subQueries = normalizeSearchQueries(
+              extractJson(planResponse),
+              query,
+              5,
+            );
 
             // ── Phase 2: Iterative search loop ──
             let iteration = 0;
@@ -4197,7 +4544,7 @@
                 if (results.length === 0) continue;
 
                 setStatus(
-                  `Reading ${results.length} pages: ${sq.slice(0, 60)}`,
+                  `Reading ${results.length} candidate pages: ${sq.slice(0, 60)}`,
                 );
                 const fetchPromises = results.map((r) =>
                   fetchPageText(searchServerUrl, r.url, signal),
@@ -4206,16 +4553,32 @@
                 if (signal.aborted)
                   throw new DOMException("Aborted", "AbortError");
 
-                for (let ri = 0; ri < results.length; ri++) {
-                  const r = results[ri];
-                  const fr = fetchResults[ri];
-                  const text =
-                    fr.status === "fulfilled" && fr.value
-                      ? fr.value.text
-                      : r.snippet || "";
+                setStatus(`Filtering and ranking sources: ${sq.slice(0, 60)}`);
+                const selectedSources = selectResearchSources(
+                  results,
+                  fetchResults,
+                  sq,
+                  tracker,
+                );
+
+                for (const candidate of selectedSources) {
                   const excerpt =
-                    text.length > 3000 ? text.slice(0, 3000) + "..." : text;
-                  tracker.add(r.url, r.title, excerpt);
+                    candidate.text.length > 3000
+                      ? candidate.text.slice(0, 3000) + "..."
+                      : candidate.text;
+                  tracker.add(
+                    candidate.finalUrl || candidate.result.url,
+                    candidate.title,
+                    excerpt,
+                    {
+                      note: candidate.note,
+                      score: candidate.score,
+                      fetched: candidate.fetched,
+                      finalUrl: candidate.finalUrl,
+                      contentType: candidate.contentType,
+                      length: candidate.length,
+                    },
+                  );
                 }
 
                 setStatus(
@@ -4227,7 +4590,7 @@
               if (iteration < cfg.maxIterations) {
                 if (signal.aborted)
                   throw new DOMException("Aborted", "AbortError");
-                setStatus("Assessing research coverage...");
+                setStatus("Assessing coverage and choosing follow-ups...");
 
                 const assessPrompt =
                   DEEP_RESEARCH_PROMPTS.assess +
@@ -4245,19 +4608,33 @@
                 if (signal.aborted)
                   throw new DOMException("Aborted", "AbortError");
 
-                const newQueries = extractJson(assessResponse);
-                if (!Array.isArray(newQueries) || newQueries.length === 0) {
+                const newQueries = normalizeSearchQueries(
+                  extractJson(assessResponse),
+                  "",
+                  3,
+                );
+                if (newQueries.length === 0) {
                   break;
                 }
-                subQueries = newQueries.slice(0, 3);
+                subQueries = newQueries;
               }
             }
 
             if (signal.aborted) throw new DOMException("Aborted", "AbortError");
 
+            if (!tracker.sources.some((s) => s.fetched)) {
+              tracker.sources.forEach((s) => {
+                s.note =
+                  (s.note ? s.note + " " : "") +
+                  "Only search snippets were available for this source.";
+              });
+            }
+
             const context = buildResearchContext(tracker, cfg.maxContextChars);
 
-            setStatus(`Synthesizing report from ${tracker.count} sources...`);
+            setStatus(
+              `Preparing cited synthesis from ${tracker.count} ranked sources...`,
+            );
 
             return { context, sources: tracker.getSources(), partial: false };
           } catch (e) {
@@ -4316,6 +4693,7 @@
           const regenBtn = $("btn-chat-regenerate");
           const sysPrompt = $("chat-system-prompt");
           const sysCharCount = $("chat-sys-char-count");
+          const appBody = document.querySelector(".app-body");
           const sidebar = $("chat-sidebar");
           const btnCollapse = $("btn-collapse-sidebar");
           const btnOpen = $("btn-open-sidebar");
@@ -4323,6 +4701,9 @@
           const deepMaxIter = $("chat-deep-max-iter");
           const deepMaxChars = $("chat-deep-max-chars");
           const deepSourcesPerQ = $("chat-deep-sources-per-q");
+          const historyPanel = $("chat-history-panel");
+          const btnCollapseHistory = $("btn-collapse-history");
+          const btnOpenHistory = $("btn-open-history");
 
           // Load config into modal
           $("config-base-url").value = config.baseUrl;
@@ -4414,19 +4795,68 @@
           });
           sysCharCount.textContent = "0 chars";
 
-          // Sidebar collapse
-          btnCollapse.addEventListener("click", () => {
-            sidebar.classList.add("collapsed");
+          // Side panel collapse state
+          function setSettingsCollapsed(collapsed, persist = true) {
+            if (!sidebar || !appBody) return;
+            sidebar.classList.toggle("collapsed", collapsed);
+            appBody.classList.toggle("settings-collapsed", collapsed);
+            sidebar.setAttribute("aria-hidden", collapsed ? "true" : "false");
+            btnCollapse?.setAttribute("aria-expanded", collapsed ? "false" : "true");
+            btnOpen?.setAttribute("aria-expanded", collapsed ? "false" : "true");
+            if (persist)
+              localStorage.setItem(
+                "chat_standalone_settings_collapsed",
+                collapsed ? "1" : "0",
+              );
+          }
+
+          function setHistoryCollapsed(collapsed, persist = true) {
+            if (!historyPanel || !appBody) return;
+            historyPanel.classList.toggle("collapsed", collapsed);
+            appBody.classList.toggle("history-collapsed", collapsed);
+            document.body.classList.toggle("history-panel-collapsed", collapsed);
+            historyPanel.setAttribute("aria-hidden", collapsed ? "true" : "false");
+            btnCollapseHistory?.setAttribute(
+              "aria-expanded",
+              collapsed ? "false" : "true",
+            );
+            btnOpenHistory?.setAttribute(
+              "aria-expanded",
+              collapsed ? "false" : "true",
+            );
+            if (persist)
+              localStorage.setItem(
+                "chat_standalone_history_collapsed",
+                collapsed ? "1" : "0",
+              );
+          }
+
+          setSettingsCollapsed(
+            localStorage.getItem("chat_standalone_settings_collapsed") === "1",
+            false,
+          );
+          setHistoryCollapsed(
+            localStorage.getItem("chat_standalone_history_collapsed") === "1",
+            false,
+          );
+
+          btnCollapse?.addEventListener("click", () => {
+            setSettingsCollapsed(true);
+            btnOpen?.focus();
+          });
+          btnOpen?.addEventListener("click", () => {
+            setSettingsCollapsed(false);
+            btnCollapse?.focus();
           });
 
-          // History collapse
-          const historyPanel = $("chat-history-panel");
-          const btnCollapseHistory = $("btn-collapse-history");
-          if (btnCollapseHistory && historyPanel) {
-            btnCollapseHistory.addEventListener("click", () => {
-              historyPanel.classList.add("collapsed");
-            });
-          }
+          btnCollapseHistory?.addEventListener("click", () => {
+            setHistoryCollapsed(true);
+            btnOpenHistory?.focus();
+          });
+          btnOpenHistory?.addEventListener("click", () => {
+            setHistoryCollapsed(false);
+            btnCollapseHistory?.focus();
+          });
 
           // New chat
           if ($("btn-chat-new")) {

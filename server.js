@@ -125,6 +125,33 @@ function htmlToReadableText(html) {
 		const $ = cheerio.load(html);
 		// Remove skip-tag content
 		for (const tag of SKIP_TAGS) $(tag).remove();
+		$(
+			"header, footer, nav, aside, form, iframe, [role='navigation'], [aria-hidden='true'], .nav, .navbar, .menu, .footer, .sidebar, .share, .social, .comments, .cookie, .newsletter, .advertisement, .ad",
+		).remove();
+
+		const candidates = [
+			"article",
+			"main",
+			"[role='main']",
+			".article",
+			".post",
+			".entry-content",
+			".content",
+		];
+		let root = $("body");
+		let bestScore = 0;
+		for (const selector of candidates) {
+			$(selector).each((_, el) => {
+				const candidate = $(el);
+				const text = candidate.text().replace(/\s+/g, " ").trim();
+				const paragraphCount = candidate.find("p").length;
+				const score = text.length + paragraphCount * 250;
+				if (score > bestScore) {
+					bestScore = score;
+					root = candidate;
+				}
+			});
+		}
 
 		const parts = [];
 		function walk(el) {
@@ -141,7 +168,7 @@ function htmlToReadableText(html) {
 				if (BLOCK_TAGS.has(tagName)) parts.push("\n");
 			}
 		}
-		$.root()
+		root
 			.contents()
 			.each((_, el) => walk(el));
 		const text = parts
@@ -161,6 +188,21 @@ function htmlToReadableText(html) {
 			.replace(/\s+/g, " ")
 			.trim();
 		return text;
+	}
+}
+
+function extractPageTitle(html, fallbackUrl) {
+	try {
+		const $ = cheerio.load(html);
+		const title =
+			$("meta[property='og:title']").attr("content") ||
+			$("meta[name='twitter:title']").attr("content") ||
+			$("title").first().text() ||
+			$("h1").first().text() ||
+			fallbackUrl;
+		return title.replace(/\s+/g, " ").trim();
+	} catch {
+		return fallbackUrl;
 	}
 }
 
@@ -349,9 +391,15 @@ app.post("/api/fetch-page", async (req, res) => {
 					readable.slice(0, MAX_PAGE_CHARS).replace(/\s+\S*$/, "") +
 					"\n\n... (source excerpt truncated)";
 			}
+			const title = extractPageTitle(text, currentUrl);
 			return res.json({
 				ok: true,
 				url: currentUrl,
+				finalUrl: currentUrl,
+				title,
+				contentType,
+				status: resp.status,
+				length: readable.length,
 				text: readable || "(page returned no readable text)",
 			});
 		} catch (err) {
