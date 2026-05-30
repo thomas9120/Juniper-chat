@@ -47,6 +47,37 @@ The search server runs on `http://localhost:3456` by default. Change the port wi
 node server.js --port 4000
 ```
 
+## Docker
+
+Run the app without installing Node.js locally.
+
+### Prerequisites
+
+- [Docker](https://docs.docker.com/get-docker/)
+
+### Build & Run
+
+```bash
+docker build -t juniper-chat .
+docker run -p 3456:3456 juniper-chat
+```
+
+Open `http://localhost:3456` in your browser, click **Settings**, and enter your OpenAI-compatible endpoint URL.
+
+### Custom Port
+
+Map to a different host port:
+
+```bash
+docker run -p 8080:3456 juniper-chat
+```
+
+Then open `http://localhost:8080`.
+
+### Note on API Connectivity
+
+The chat UI connects directly to your API endpoint from the **browser** (not via the Docker container). The same API URL you would use running natively — e.g. `http://localhost:8080/v1/chat/completions` — works the same way in Docker, because the browser resolves `localhost` to the host machine where your LLM server is running.
+
 ## Files
 
 | File | Description |
